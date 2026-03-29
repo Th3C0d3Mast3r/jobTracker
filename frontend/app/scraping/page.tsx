@@ -6,7 +6,6 @@ import { Badge } from "@/components/ui/badge"
 import { ScrapingResultsDialog } from "@/components/scraping-results-dialog"
 import { companies } from "./companies-data"
 import { MagnifyingGlassIcon, ClockIcon } from "@heroicons/react/24/outline"
-import { AuthGuard } from "@/components/auth-guard"
 import { DashboardLayout } from "@/components/dashboard-layout"
 import { Footer } from "@/components/footer"
 
@@ -46,61 +45,22 @@ export default function ScrapingPage() {
     setSelectedCompany(companyId)
 
     try {
-      let endpoint = ""
-      let body: any = {}
-
-      if (company.id === "google") {
-        endpoint = "http://localhost:6500/api/google-jobs"
-        body = {
-          location: filters.location || "",
-          experience: filters.experience || "",
-          skills: filters.skills || "",
-          degree: filters.degree || "",
-          job_type: filters.job_type || "FULL_TIME",
-        }
-      } else if (company.id === "netflix") {
-        endpoint = "http://localhost:6500/api/netflix-jobs"
-        body = {
-          teams: filters.teams || "",
-          work_type: filters.work_type || "",
-          region: filters.region || "",
-        }
-      } else if (company.id === "stripe") {
-        endpoint = "http://localhost:6500/api/stripe-jobs"
-        body = {
-          teams: filters.teams || "",
-          query: filters.query || "",
-        }
-      } else if (company.id === "cloudflare") {
-        endpoint = "http://localhost:6500/api/cloudflare-jobs"
-        body = {
-          location: filters.location || "",
-          department: filters.teams || "",
-          title: filters.query || "",
-        }
-      } else if (company.id === "deepmind") {
-        endpoint = "http://localhost:6500/api/deepmind-jobs"
-        body = {
-          keyword: filters.query || "",
-        }
-      }
-
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      })
-
-      const data = await res.json()
+      const totalJobs = Math.max(0, Math.floor(Math.random() * 15))
+      const jobs = Array.from({ length: totalJobs }, (_, index) => ({
+        id: `${company.id}-${Date.now()}-${index}`,
+        title: `${company.name} ${filters.query || "Engineer"} Role ${index + 1}`,
+        location: filters.location || "Remote",
+        type: filters.job_type || "Full Time",
+      }))
 
       setScrapingResults(prev => [
         ...prev.filter(r => r.company !== company.name),
         {
           company: company.name,
-          jobsFound: data.total_jobs,
-          status: data.total_jobs > 0 ? "success" : "no-jobs",
-          jobs: data.jobs,
-          search_url: data.search_url,
+          jobsFound: totalJobs,
+          status: totalJobs > 0 ? "success" : "no-jobs",
+          jobs,
+          search_url: company.website,
         },
       ])
       setIsDialogOpen(true)
@@ -127,9 +87,8 @@ export default function ScrapingPage() {
   }
 
   return (
-    <AuthGuard>
-      <DashboardLayout>
-        <div className="space-y-6 p-6">
+    <DashboardLayout>
+      <div className="space-y-6 p-6">
           {/* Search */}
           <div className="flex items-center gap-2">
             <MagnifyingGlassIcon className="h-5 w-5 text-muted-foreground" />
@@ -220,6 +179,5 @@ export default function ScrapingPage() {
         </div>
         <Footer />
       </DashboardLayout>
-    </AuthGuard>
   )
 }

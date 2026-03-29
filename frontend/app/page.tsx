@@ -17,7 +17,6 @@ import {
 export default function LandingPage() {
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
       <header className="sticky top-0 z-50 backdrop-blur-lg bg-background/10 border-b border-border/40">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -28,7 +27,6 @@ export default function LandingPage() {
         </div>
       </header>
 
-      {/* Hero Section */}
       <section className="container mx-auto px-4 py-20 text-center">
         <div className="max-w-3xl mx-auto">
           <h1 className="text-4xl md:text-6xl font-bold text-foreground mb-6 leading-tight">
@@ -42,7 +40,7 @@ export default function LandingPage() {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button asChild size="lg" className="text-base px-8 py-3">
-              <Link href="/auth">Get Started</Link>
+              <Link href="/dashboard">Get Started</Link>
             </Button>
             <Button variant="outline" size="lg" className="text-base px-8 py-3 bg-transparent">
               <Link href="https://github.com/Th3C0d3Mast3r">About Creator</Link>
@@ -51,7 +49,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Features Section */}
       <section className="container mx-auto px-4 py-16">
         <div className="text-center mb-12">
           <h2 className="text-3xl font-bold text-foreground mb-4">
@@ -93,7 +90,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Status Preview Section */}
       <section className="container mx-auto px-4 py-16">
         <div className="text-center mb-12">
           <h2 className="text-3xl font-bold text-foreground mb-4">Track Every Stage</h2>
@@ -124,15 +120,14 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* CTA Section */}
       <section className="container mx-auto px-4 py-20 text-center">
         <div className="max-w-2xl mx-auto">
           <h2 className="text-3xl font-bold text-foreground mb-4">Ready to Get Started?</h2>
           <p className="text-muted-foreground text-lg mb-8">
-            Join thousands of job seekers who are organizing their applications with JobTracker.
+            Use local browser storage and get instant access�no backend required.
           </p>
           <Button asChild size="lg" className="text-base px-8 py-3">
-            <Link href="/auth">Start Tracking Now</Link>
+            <Link href="/dashboard">Start Tracking Now</Link>
           </Button>
         </div>
       </section>
