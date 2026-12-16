@@ -1,264 +1,268 @@
 "use client"
-import { useState, useEffect } from "react"
+import { useMemo, useState } from "react"
+import Link from "next/link"
+import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { DashboardLayout } from "@/components/dashboard-layout"
 import { AddJobDialog } from "@/components/add-job-dialog"
 import {
-  PlusIcon,
-  CheckCircleIcon,
-  ClockIcon,
-  XCircleIcon,
-  PencilIcon,
-  CheckIcon,
-  XMarkIcon,
+  PlusIcon, PencilIcon, TrashIcon, MagnifyingGlassIcon, ArrowTopRightOnSquareIcon, MapPinIcon,
+  ChevronDownIcon, BanknotesIcon,
 } from "@heroicons/react/24/outline"
-import { Footer } from "@/components/footer"
-import { toast } from "sonner"
-import { indexedDBJobs, JobApplication } from "@/lib/indexedDB"
+import { JOB_STATUSES, jobsDB, type JobApplication, type JobStatus, type NewJob } from "@/lib/db"
+import { useJobs, useProfile } from "@/lib/hooks"
+import { STATUS_META, timeAgo } from "@/lib/status"
+import { brandOf, useCompanies, type Company } from "@/lib/companies"
+import { CompanyLogo } from "@/components/company-logo"
 
-const statusOrder: JobApplication["status"][] = ["APPLIED", "INTERVIEWING", "OFFERED", "REJECTED"]
-
-const statusConfig = {
-  applied: { label: "Applied", color: "bg-gray-500", icon: ClockIcon },
-  interviewing: { label: "Interviewing", color: "bg-yellow-500", icon: ClockIcon },
-  offered: { label: "Offered", color: "bg-green-500", icon: CheckCircleIcon },
-  rejected: { label: "Rejected", color: "bg-red-500", icon: XCircleIcon },
-}
+type Filter = "ALL" | JobStatus
+type Sort = "updated" | "added" | "company"
 
 export default function DashboardPage() {
-  const [jobs, setJobs] = useState<JobApplication[]>([])
-  const [statusFilter, setStatusFilter] = useState<string>("all")
-  const [isAddJobOpen, setIsAddJobOpen] = useState(false)
-  const [editingJob, setEditingJob] = useState<JobApplication | null>(null)
-  const [inlineEditId, setInlineEditId] = useState<string | null>(null)
-  const [inlineEditData, setInlineEditData] = useState<Partial<JobApplication>>({})
-
-  useEffect(() => {
-    const loadJobs = async () => {
-      try {
-        const savedJobs = await indexedDBJobs.getAll()
-        savedJobs.sort((a, b) => new Date(b.lastUpdate).getTime() - new Date(a.lastUpdate).getTime())
-        setJobs(savedJobs)
-      } catch (err) {
-        console.error("Error reading jobs from IndexedDB:", err)
-      }
-    }
-
-    loadJobs()
-  }, [])
-
-  const statusCounts = {
-    all: jobs.length,
-    applied: jobs.filter((j) => j.status.toLowerCase() === "applied").length,
-    interviewing: jobs.filter((j) => j.status.toLowerCase() === "interviewing").length,
-    offered: jobs.filter((j) => j.status.toLowerCase() === "offered").length,
-    rejected: jobs.filter((j) => j.status.toLowerCase() === "rejected").length,
-  }
-
-  const handleAddJob = async (newJob: Omit<JobApplication, "id" | "appliedDate" | "lastUpdate">) => {
-    try {
-      const job = await indexedDBJobs.add(newJob)
-      setJobs((prev) => [job, ...prev])
-      toast.success("Application added locally")
-      setIsAddJobOpen(false)
-    } catch (err) {
-      console.error("Error adding job locally:", err)
-      toast.error("Failed to save application")
-    }
-  }
-
-  const handleEditJob = async (updatedJob: JobApplication) => {
-    try {
-      const job = await indexedDBJobs.update(updatedJob)
-      setJobs((prev) => prev.map((j) => (j.id === job.id ? job : j)))
-      toast.success("Application updated locally")
-      setInlineEditId(null)
-      setInlineEditData({})
-    } catch (err) {
-      console.error("Error updating job locally:", err)
-      toast.error("Update failed")
-    }
-  }
-
-  const handleRemoveJob = async (jobId: string) => {
-    try {
-      await indexedDBJobs.remove(jobId)
-      setJobs((prev) => prev.filter((j) => j.id !== jobId))
-      toast.success("Application deleted")
-    } catch (err) {
-      console.error("Error deleting job locally:", err)
-      toast.error("Unable to delete application")
-    }
-  }
-
-  const cycleStatus = async (job: JobApplication) => {
-    const currentIndex = statusOrder.indexOf(job.status)
-    const nextStatus = statusOrder[(currentIndex + 1) % statusOrder.length]
-
-    try {
-      const updatedJob = await indexedDBJobs.update({ ...job, status: nextStatus })
-      setJobs((prev) => prev.map((j) => (j.id === job.id ? updatedJob : j)))
-      toast.success(`Status changed to ${nextStatus}`)
-    } catch (err) {
-      console.error("Error updating status locally:", err)
-      toast.error("Could not update status")
-    }
-  }
-
-  const filteredJobs =
-    statusFilter === "all"
-      ? jobs
-      : jobs.filter((j) => j.status.toLowerCase() === statusFilter.toLowerCase())
-
   return (
     <DashboardLayout>
-      <div className="space-y-6">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-bold text-foreground">Job Applications</h1>
-            <p className="text-muted-foreground">Track and manage your job application progress locally</p>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button onClick={() => setIsAddJobOpen(true)} className="flex items-center gap-2">
-              <PlusIcon className="h-4 w-4" /> Add Application
-            </Button>
-          </div>
+      <Applications />
+    </DashboardLayout>
+  )
+}
+
+function Applications() {
+  const { data: jobs, loading, error } = useJobs()
+  const { data: profile } = useProfile()
+  const { companies } = useCompanies()
+  const [filter, setFilter] = useState<Filter>("ALL")
+  const [search, setSearch] = useState("")
+  const [sort, setSort] = useState<Sort>("updated")
+  const [dialogOpen, setDialogOpen] = useState(false)
+  const [editing, setEditing] = useState<JobApplication | null>(null)
+
+  const counts = useMemo(() => {
+    const c = Object.fromEntries(JOB_STATUSES.map(s => [s, 0])) as Record<JobStatus, number>
+    jobs.forEach(j => (c[j.status] += 1))
+    return c
+  }, [jobs])
+
+  const visible = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    const list = jobs.filter(j =>
+      (filter === "ALL" || j.status === filter) &&
+      (!q || [j.company, j.position, j.location, j.notes].some(v => v?.toLowerCase().includes(q))))
+    const by: Record<Sort, (a: JobApplication, b: JobApplication) => number> = {
+      updated: (a, b) => b.lastUpdate.localeCompare(a.lastUpdate),
+      added: (a, b) => b.appliedDate.localeCompare(a.appliedDate),
+      company: (a, b) => a.company.localeCompare(b.company),
+    }
+    return [...list].sort(by[sort])
+  }, [jobs, filter, search, sort])
+
+  const active = counts.APPLIED + counts.INTERVIEWING
+  const responseRate = jobs.length ? Math.round(((counts.INTERVIEWING + counts.OFFERED) / Math.max(1, jobs.length - counts.SAVED)) * 100) : 0
+
+  const save = async (data: NewJob, existing?: JobApplication) => {
+    try {
+      if (existing) {
+        await jobsDB.update({ ...existing, ...data })
+        toast.success("Application updated")
+      } else {
+        await jobsDB.add(data)
+        toast.success(`${data.position} at ${data.company} added`)
+      }
+    } catch {
+      toast.error("Could not save. Is browser storage blocked?")
+      throw new Error("save failed")
+    }
+  }
+
+  const changeStatus = async (job: JobApplication, status: JobStatus) => {
+    await jobsDB.setStatus(job, status)
+    toast.success(`${job.company}: ${STATUS_META[status].label}`)
+  }
+
+  const remove = async (job: JobApplication) => {
+    await jobsDB.remove(job.id)
+    toast(`Removed ${job.position} at ${job.company}`, {
+      action: { label: "Undo", onClick: () => jobsDB.restore(job) },
+    })
+  }
+
+  return (
+    <div className="space-y-8">
+      {/* Header */}
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="eyebrow">{profile?.name ? `${profile.name}'s ledger` : "Your ledger"} · {new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</p>
+          <h1 className="mt-3 font-display text-5xl tracking-tight">Applications</h1>
+          <p className="mt-2 text-muted-foreground">
+            {jobs.length
+              ? `${active} in progress · ${counts.OFFERED} offer${counts.OFFERED === 1 ? "" : "s"} · ${responseRate}% response rate`
+              : "Add applications yourself or save them from Job Discovery."}
+          </p>
         </div>
-
-        {/* Status Filters */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-          {Object.entries(statusCounts).map(([status, count]) => {
-            const config = statusConfig[status as keyof typeof statusConfig]
-            const isAll = status === "all"
-            return (
-              <Card
-                key={status}
-                className={`cursor-pointer transition-colors ${
-                  statusFilter === status ? "ring-2 ring-primary" : "hover:bg-accent"
-                }`}
-                onClick={() => setStatusFilter(statusFilter === status ? "all" : status)}
-              >
-                <CardContent className="p-4 text-center">
-                  <div className="text-2xl font-bold text-foreground">{count}</div>
-                  <div className="text-sm text-muted-foreground">{isAll ? "Total" : config?.label || status}</div>
-                </CardContent>
-              </Card>
-            )
-          })}
-        </div>
-
-        {/* Jobs List */}
-        <div className="space-y-4">
-          {filteredJobs.length === 0 ? (
-            <Card>
-              <CardContent className="p-8 text-center text-muted-foreground">No applications found.</CardContent>
-            </Card>
-          ) : (
-            filteredJobs.map((job) => {
-              const config = statusConfig[job.status.toLowerCase() as keyof typeof statusConfig]
-              const StatusIcon = config.icon
-              const isEditing = inlineEditId === job.id
-
-              return (
-                <Card key={job.id} className="hover:shadow-md transition-shadow">
-                  <CardContent className="p-6">
-                    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-                      <div className="flex-1 space-y-2">
-                        {isEditing ? (
-                          <div className="space-y-2">
-                            <input
-                              className="border rounded p-1 w-full"
-                              value={inlineEditData.position || job.position}
-                              onChange={(e) => setInlineEditData({ ...inlineEditData, position: e.target.value })}
-                            />
-                            <input
-                              className="border rounded p-1 w-full"
-                              value={inlineEditData.company || job.company}
-                              onChange={(e) => setInlineEditData({ ...inlineEditData, company: e.target.value })}
-                            />
-                            <textarea
-                              className="border rounded p-1 w-full"
-                              value={inlineEditData.description || job.description || ""}
-                              onChange={(e) => setInlineEditData({ ...inlineEditData, description: e.target.value })}
-                            />
-                          </div>
-                        ) : (
-                          <div className="flex items-start justify-between">
-                            <div>
-                              <h3 className="text-lg font-semibold text-foreground">{job.position}</h3>
-                              <p className="text-base text-muted-foreground font-medium">{job.company}</p>
-                            </div>
-                            <button
-                              onClick={() => cycleStatus(job)}
-                              className={`${config.color} text-white flex items-center gap-1 px-2 py-1 rounded-md transition hover:opacity-90`}
-                            >
-                              <StatusIcon className="h-3 w-3" />
-                              {config.label}
-                            </button>
-                          </div>
-                        )}
-
-                        <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
-                          <span>{job.location}</span>
-                          {job.salary && <span>{job.salary}</span>}
-                          <span>Applied: {new Date(job.appliedDate).toLocaleDateString()}</span>
-                          <span>Updated: {new Date(job.lastUpdate).toLocaleDateString()}</span>
-                        </div>
-
-                        {job.description && !isEditing && (
-                          <p className="text-sm text-muted-foreground mt-2">{job.description}</p>
-                        )}
-                      </div>
-
-                      <div className="flex gap-2">
-                        {isEditing ? (
-                          <>
-                            <Button size="sm" onClick={() => handleEditJob({ ...job, ...inlineEditData })}>
-                              <CheckIcon className="h-4 w-4" /> Save
-                            </Button>
-                            <Button
-                              variant="secondary"
-                              size="sm"
-                              onClick={() => {
-                                setInlineEditId(null)
-                                setInlineEditData({})
-                              }}
-                            >
-                              <XMarkIcon className="h-4 w-4" /> Cancel
-                            </Button>
-                          </>
-                        ) : (
-                          <>
-                            <Button
-                              variant="secondary"
-                              size="sm"
-                              onClick={() => {
-                                setInlineEditId(job.id)
-                                setInlineEditData(job)
-                              }}
-                            >
-                              <PencilIcon className="h-4 w-4" /> Edit
-                            </Button>
-                            <Button variant="destructive" size="sm" onClick={() => handleRemoveJob(job.id)}>
-                              REMOVE
-                            </Button>
-                          </>
-                        )}
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              )
-            })
-          )}
+        <div className="flex gap-2">
+          <Button asChild variant="outline">
+            <Link href="/scraping"><MagnifyingGlassIcon className="mr-1.5 h-4 w-4" /> Find jobs</Link>
+          </Button>
+          <Button onClick={() => { setEditing(null); setDialogOpen(true) }}>
+            <PlusIcon className="mr-1.5 h-4 w-4" /> Add application
+          </Button>
         </div>
       </div>
 
-      <Footer />
+      {/* Pipeline */}
+      <div className="grid grid-cols-3 overflow-hidden rounded-xl border bg-card lg:grid-cols-6 [&>*]:border-b [&>*]:border-r lg:[&>*]:border-b-0 [&>*:nth-child(3n)]:border-r-0 lg:[&>*:nth-child(3n)]:border-r lg:[&>*:last-child]:border-r-0">
+        <StatCard label="All" count={jobs.length} active={filter === "ALL"} onClick={() => setFilter("ALL")} />
+        {JOB_STATUSES.map(s => (
+          <StatCard key={s} label={STATUS_META[s].label} dot={STATUS_META[s].dot} count={counts[s]}
+                    active={filter === s} onClick={() => setFilter(filter === s ? "ALL" : s)} />
+        ))}
+      </div>
 
-      <AddJobDialog open={isAddJobOpen} onOpenChange={setIsAddJobOpen} onAddJob={handleAddJob} editingJob={editingJob} />
-    </DashboardLayout>
+      {/* Toolbar */}
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <div className="relative flex-1">
+          <MagnifyingGlassIcon className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input className="pl-9" placeholder="Search company, role, location or notes" value={search}
+                 onChange={e => setSearch(e.target.value)} />
+        </div>
+        <Select value={sort} onValueChange={(v: Sort) => setSort(v)}>
+          <SelectTrigger className="sm:w-48"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="updated">Recently updated</SelectItem>
+            <SelectItem value="added">Recently added</SelectItem>
+            <SelectItem value="company">Company A–Z</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      {/* List */}
+      {error ? (
+        <EmptyState title="Browser storage is unavailable" text={error.message} />
+      ) : loading ? (
+        <div className="space-y-px overflow-hidden rounded-xl border">{[0, 1, 2].map(i => <div key={i} className="h-[72px] animate-pulse bg-muted/60" />)}</div>
+      ) : visible.length === 0 ? (
+        jobs.length === 0 ? (
+          <EmptyState title="No applications yet"
+                      text="Find openings in Job Discovery and save them here, or add one you applied to elsewhere."
+                      action={<Button asChild><Link href="/scraping">Explore companies</Link></Button>} />
+        ) : (
+          <EmptyState title="Nothing matches" text="Try another filter or search." />
+        )
+      ) : (
+        <div className="divide-y overflow-hidden rounded-xl border bg-card">
+          {visible.map(job => (
+            <JobRow key={job.id} job={job} brand={brandOf(companies, job)} onStatus={s => changeStatus(job, s)}
+                    onEdit={() => { setEditing(job); setDialogOpen(true) }} onRemove={() => remove(job)} />
+          ))}
+        </div>
+      )}
+
+      <AddJobDialog open={dialogOpen} onOpenChange={setDialogOpen} onSave={save} editingJob={editing} />
+    </div>
+  )
+}
+
+function StatCard({ label, count, dot, active, onClick }: { label: string; count: number; dot?: string; active: boolean; onClick: () => void }) {
+  return (
+    <button onClick={onClick}
+            className={`relative px-5 py-4 text-left transition-colors ${active ? "bg-accent" : "hover:bg-accent/50"}`}>
+      {active && <span className="absolute inset-x-0 top-0 h-0.5 bg-brand" />}
+      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        {dot ? <span className={`h-1.5 w-1.5 rounded-full ${dot}`} /> : <span className="h-1.5 w-1.5 rounded-full border border-foreground/40" />} {label}
+      </div>
+      <div className="mt-2 font-mono text-3xl tabular-nums tracking-tight">{count}</div>
+    </button>
+  )
+}
+
+function JobRow({ job, brand, onStatus, onEdit, onRemove }: {
+  job: JobApplication; brand?: Company; onStatus: (s: JobStatus) => void; onEdit: () => void; onRemove: () => void
+}) {
+  const [open, setOpen] = useState(false)
+  const meta = STATUS_META[job.status]
+  return (
+    <div className={`group transition-colors ${open ? "bg-accent/30" : "hover:bg-accent/30"}`}>
+      <div className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center">
+        <CompanyLogo name={job.company} logo={brand?.logo} website={brand?.website} size={40} />
+        <button className="min-w-0 flex-1 text-left" onClick={() => setOpen(o => !o)}>
+          <div className="flex items-center gap-2">
+            <h3 className="truncate font-medium">{job.position}</h3>
+            {job.source === "discovery" && <span className="eyebrow rounded border px-1.5 py-px text-[9.5px]">Found here</span>}
+          </div>
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+            <span className="text-foreground/80">{job.company}</span>
+            {job.location && <span className="flex items-center gap-1"><MapPinIcon className="h-3.5 w-3.5" />{job.location}</span>}
+            {job.salary && <span className="flex items-center gap-1"><BanknotesIcon className="h-3.5 w-3.5" />{job.salary}</span>}
+            <span className="font-mono text-xs">{timeAgo(job.lastUpdate)}</span>
+          </div>
+        </button>
+        <div className="flex items-center gap-1">
+          <Select value={job.status} onValueChange={(v: JobStatus) => onStatus(v)}>
+            <SelectTrigger className={`h-8 w-36 rounded-full border-0 ring-1 ring-inset ${meta.pill}`}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {JOB_STATUSES.map(s => (
+                <SelectItem key={s} value={s}>
+                  <span className="flex items-center gap-2"><span className={`h-2 w-2 rounded-full ${STATUS_META[s].dot}`} />{STATUS_META[s].label}</span>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {job.url && (
+            <Button asChild variant="ghost" size="icon" title="Open job posting">
+              <a href={job.url} target="_blank" rel="noopener noreferrer"><ArrowTopRightOnSquareIcon className="h-4 w-4" /></a>
+            </Button>
+          )}
+          <Button variant="ghost" size="icon" onClick={onEdit} title="Edit" className="sm:opacity-0 sm:group-hover:opacity-100"><PencilIcon className="h-4 w-4" /></Button>
+          <Button variant="ghost" size="icon" onClick={onRemove} title="Remove" className="sm:opacity-0 sm:group-hover:opacity-100"><TrashIcon className="h-4 w-4" /></Button>
+          <Button variant="ghost" size="icon" onClick={() => setOpen(o => !o)} title="Details">
+            <ChevronDownIcon className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
+          </Button>
+        </div>
+      </div>
+      {open && (
+        <div className="grid gap-6 border-t border-dashed px-5 py-5 pl-[76px] text-sm sm:grid-cols-2">
+          <div className="space-y-3">
+            {job.description && <Detail label="Description">{job.description}</Detail>}
+            {job.notes && <Detail label="Notes">{job.notes}</Detail>}
+            {job.jobID && <Detail label="Job ID">{job.jobID}</Detail>}
+            {!job.description && !job.notes && !job.jobID && <p className="text-muted-foreground">No notes yet. Use Edit to add some.</p>}
+          </div>
+          <div>
+            <div className="eyebrow mb-3">History</div>
+            <ol className="space-y-2 border-l pl-4">
+              {[...(job.timeline ?? [])].reverse().map((t, i) => (
+                <li key={i} className="relative">
+                  <span className={`absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full ring-2 ring-background ${STATUS_META[t.status].dot}`} />
+                  <span className="font-medium">{STATUS_META[t.status].label}</span>
+                  <span className="ml-2 text-muted-foreground">{new Date(t.date).toLocaleString()}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function Detail({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <div className="eyebrow">{label}</div>
+      <p className="mt-0.5 whitespace-pre-wrap">{children}</p>
+    </div>
+  )
+}
+
+function EmptyState({ title, text, action }: { title: string; text: string; action?: React.ReactNode }) {
+  return (
+    <div className="rounded-xl border border-dashed px-6 py-16 text-center">
+      <h3 className="font-display text-3xl">{title}</h3>
+      <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">{text}</p>
+      {action && <div className="mt-5">{action}</div>}
+    </div>
   )
 }

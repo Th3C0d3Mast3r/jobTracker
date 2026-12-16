@@ -1,0 +1,10 @@
+# Python packages for the job scraper (backend/jobscraper). Python 3.10+.
+requests
+beautifulsoup4
+lxml
+urllib3
+
+# Optional: a headless browser for career sites that only render in JavaScript
+#   pip install playwright && playwright install chromium
+# Optional: only for the search agent with provider=anthropic
+#   pip install anthropic

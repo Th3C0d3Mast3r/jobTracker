@@ -1,2 +1,10 @@
 .git-backups/
 .git-backup/
+.claude
+.github
+# Docker settings (secrets)
+/.env
+
+# Python caches
+__pycache__/
+*.pyc
