@@ -1,89 +1,74 @@
-"use client";
-import type React from "react";
-import Link from "next/link";
-import { useRouter, usePathname } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { AuthGuard } from "@/components/auth-guard";
-import axios from "axios";
-import {
-  BriefcaseIcon,
-  ChartBarIcon,
-  MagnifyingGlassIcon,
-  UserCircleIcon,
-  ArrowRightOnRectangleIcon,
-} from "@heroicons/react/24/outline";
+"use client"
+import type React from "react"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { ThemeToggle } from "@/components/theme-toggle"
+import { AuthGuard } from "@/components/auth-guard"
+import { ProfileMenu } from "@/components/profile-menu"
+import { Footer } from "@/components/footer"
+import { Wordmark } from "@/components/brand"
+import { useAppMode } from "@/lib/hooks"
+import { useSession } from "@/lib/session"
+import { useSyncEngine, useSyncState } from "@/lib/sync"
+import { timeAgo } from "@/lib/status"
 
-interface DashboardLayoutProps {
-  children: React.ReactNode;
-}
+const NAV = [
+  { href: "/dashboard", label: "Applications" },
+  { href: "/scraping", label: "Job Discovery" },
+]
 
-export function DashboardLayout({ children }: DashboardLayoutProps) {
-  const router = useRouter();
-  const pathname = usePathname();
-
-  const handleSignOut = async () => {
-    try {
-      await axios.post("http://localhost:6500/api/auth/logout", {}, { withCredentials: true });
-      router.push("/");
-    } catch (err) {
-      console.error("Logout failed:", err);
-    }
-  };
+export function DashboardLayout({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname()
+  const mode = useAppMode()
+  const session = useSession()
+  const docker = mode === "docker" && !!session
+  useSyncEngine(docker)
 
   return (
-    <AuthGuard>
-      <div className="min-h-screen bg-background">
-        {/* Header */}
-        <header className="border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
-          <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-            <div className="flex items-center gap-8">
-              <Link href="/dashboard" className="flex items-center gap-2">
-                <BriefcaseIcon className="h-8 w-8 text-primary" />
-                <span className="text-xl font-semibold text-foreground">JobTracker</span>
-              </Link>
-
-              <nav className="hidden md:flex items-center gap-6">
-                <Link
-                  href="/dashboard"
-                  className={`flex items-center gap-2 text-sm font-medium transition-colors ${
-                    pathname === "/dashboard"
-                      ? "text-foreground"
-                      : "text-muted-foreground hover:text-primary"
-                  }`}
-                >
-                  <ChartBarIcon className="h-4 w-4" />
-                  Dashboard
-                </Link>
-                <Link
-                  href="/scraping"
-                  className={`flex items-center gap-2 text-sm font-medium transition-colors ${
-                    pathname === "/scraping"
-                      ? "text-foreground"
-                      : "text-muted-foreground hover:text-primary"
-                  }`}
-                >
-                  <MagnifyingGlassIcon className="h-4 w-4" />
-                  Job Discovery
-                </Link>
-              </nav>
-            </div>
-
-            <div className="flex items-center gap-4">
-              <ThemeToggle />
-              <Button variant="ghost" size="icon">
-                <UserCircleIcon className="h-5 w-5" />
-              </Button>
-              <Button variant="ghost" size="icon" onClick={handleSignOut}>
-                <ArrowRightOnRectangleIcon className="h-5 w-5" />
-              </Button>
-            </div>
+    <div className="flex min-h-screen flex-col bg-background">
+      <header className="sticky top-0 z-50 border-b bg-background/85 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-6">
+          <div className="flex h-full items-center gap-8">
+            <Wordmark href="/" />
+            <nav className="flex h-full items-center gap-6">
+              {NAV.map(({ href, label }) => {
+                const active = pathname === href
+                return (
+                  <Link key={href} href={href}
+                        className={`relative flex h-full items-center text-sm transition-colors ${
+                          active ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+                    {label}
+                    {active && <span className="absolute inset-x-0 -bottom-px h-0.5 bg-brand" />}
+                  </Link>
+                )
+              })}
+            </nav>
           </div>
-        </header>
+          <div className="flex items-center gap-1">
+            {docker && <SyncBadge />}
+            <ThemeToggle />
+            <ProfileMenu />
+          </div>
+        </div>
+      </header>
 
-        {/* Main Content */}
-        <main className="container mx-auto px-4 py-8">{children}</main>
-      </div>
-    </AuthGuard>
-  );
+      <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-10">
+        <AuthGuard>{children}</AuthGuard>
+      </main>
+      <Footer className="mt-16" />
+    </div>
+  )
+}
+
+function SyncBadge() {
+  const { status, pending, lastSynced, error } = useSyncState()
+  const dot = { idle: "bg-muted-foreground/40", syncing: "bg-amber-500 animate-pulse", synced: "bg-emerald-500", offline: "bg-muted-foreground", error: "bg-rose-500" }[status]
+  const label = status === "syncing" ? "Syncing" : status === "synced" ? (pending ? `${pending} to send` : "Synced")
+    : status === "offline" ? "Offline" : status === "error" ? "Sync problem" : "Connecting"
+  return (
+    <span title={error ?? (lastSynced ? `Last synced ${timeAgo(lastSynced)}` : "")}
+          className="mr-1 hidden items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[11px] text-muted-foreground sm:flex">
+      <span className={`h-1.5 w-1.5 rounded-full ${dot}`} /> {label}
+    </span>
+  )
 }

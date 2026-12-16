@@ -1,108 +1,91 @@
 import express from "express";
 import { spawn } from "child_process";
+import path from "path";
+import { fileURLToPath } from "url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const BACKEND_DIR = path.resolve(__dirname, "../..");
+const PYTHON = process.env.PYTHON_BIN || (process.platform === "win32" ? "python" : "python3");
+const TIMEOUT_MS = Number(process.env.JOBSCRAPER_TIMEOUT_MS || 180000);
 
 const router = express.Router();
 
-// Helper to run Python scraper
-const runPythonScraper = (scriptPath, inputData) => {
-  return new Promise((resolve, reject) => {
-    const pyProcess = spawn("python", [scriptPath]);
-
-    let result = "";
-    pyProcess.stdout.on("data", (data) => {
-      result += data.toString();
+// Runs `python -m jobscraper stdin` (backend/jobscraper) with a JSON request.
+const runJobScraper = (request) =>
+  new Promise((resolve, reject) => {
+    const py = spawn(PYTHON, ["-m", "jobscraper", "stdin"], {
+      cwd: BACKEND_DIR,
+      env: { ...process.env, PYTHONIOENCODING: "utf-8" },
     });
-
-    let error = "";
-    pyProcess.stderr.on("data", (data) => {
-      error += data.toString();
+    let out = "";
+    let err = "";
+    const timer = setTimeout(() => {
+      py.kill();
+      reject(new Error(`Scraper timed out after ${TIMEOUT_MS / 1000}s`));
+    }, TIMEOUT_MS);
+    py.stdout.on("data", (d) => (out += d.toString("utf8")));
+    py.stderr.on("data", (d) => (err += d.toString("utf8")));
+    py.on("error", (e) => {
+      clearTimeout(timer);
+      reject(new Error(`Could not start Python (${PYTHON}): ${e.message}`));
     });
-
-    pyProcess.on("close", (code) => {
-      if (code !== 0) {
-        reject(error || `Python script exited with code ${code}`);
-      } else {
-        try {
-          resolve(JSON.parse(result));
-        } catch (err) {
-          reject(err);
-        }
+    py.on("close", (code) => {
+      clearTimeout(timer);
+      if (code !== 0) return reject(new Error(err.trim() || `Scraper exited with code ${code}`));
+      try {
+        resolve(JSON.parse(out));
+      } catch {
+        reject(new Error(`Scraper returned invalid JSON: ${out.slice(0, 300)}`));
       }
     });
-
-    // Pass input as JSON
-    pyProcess.stdin.write(JSON.stringify(inputData));
-    pyProcess.stdin.end();
+    py.stdin.write(JSON.stringify(request));
+    py.stdin.end();
   });
-};
 
-// Google jobs
-router.post("/google-jobs", async (req, res) => {
+const searchFields = (b) => ({
+  mode: b.mode === "agent" ? "agent" : "direct",
+  query: b.query ?? b.keyword ?? b.skills ?? b.title ?? "",
+  location: b.location ?? b.region ?? "",
+  limit: Number(b.limit) || 50,
+});
+
+// GET /api/scrape/companies -> the company directory + whether agent mode is available
+router.get("/scrape/companies", async (req, res) => {
   try {
-    const data = await runPythonScraper(
-      "scraper/webscraperGoogle.py",
-      req.body
-    );
-    res.json(data);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Failed to scrape Google jobs", details: err.toString() });
+    res.json(await runJobScraper({ action: "list" }));
+  } catch (e) {
+    res.status(500).json({ error: e.message });
   }
 });
 
-// Netflix jobs
-router.post("/netflix-jobs", async (req, res) => {
+// POST /api/scrape  { company, mode?, query?, location?, limit? }
+router.post("/scrape", async (req, res) => {
+  if (!req.body?.company) return res.status(400).json({ error: "Missing company" });
   try {
-    const data = await runPythonScraper(
-      "scraper/webscraperNetflix.py",
-      req.body
-    );
-    res.json(data);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Failed to scrape Netflix jobs", details: err.toString() });
+    res.json(await runJobScraper({ action: "scrape", company: req.body.company, ...searchFields(req.body) }));
+  } catch (e) {
+    res.status(500).json({ error: e.message });
   }
 });
 
-// Stripe jobs
-router.post("/stripe-jobs", async (req, res) => {
+// POST /api/scrape/scan  { companies?: [...] (default all), mode?, query?, location?, limit? }
+router.post("/scrape/scan", async (req, res) => {
   try {
-    const data = await runPythonScraper(
-      "scraper/webscraperStripe.py",
-      req.body
-    );
-    res.json(data);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Failed to scrape Stripe jobs", details: err.toString() });
+    res.json(await runJobScraper({ action: "scan", companies: req.body?.companies, ...searchFields(req.body || {}) }));
+  } catch (e) {
+    res.status(500).json({ error: e.message });
   }
 });
 
-// Cloudflare jobs
-router.post("/cloudflare-jobs", async (req, res) => {
+// POST /api/scrape/run  <the scraper's own JSON request>
+// Used by the web frontend inside Docker, which has no Python of its own.
+router.post("/scrape/run", async (req, res) => {
+  const action = req.body?.action;
+  if (!["list", "scrape", "scan", "agent-status"].includes(action)) return res.status(400).json({ error: "Unknown action" });
   try {
-    const data = await runPythonScraper(
-      "scraper/webscraperCloudflare.py",
-      req.body
-    );
-    res.json(data);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Failed to scrape Cloudflare jobs", details: err.toString() });
-  }
-});
-
-// DeepMind jobs
-router.post("/deepmind-jobs", async (req, res) => {
-  try {
-    const data = await runPythonScraper(
-      "scraper/webscraperDeepMind.py",
-      req.body
-    );
-    res.json(data);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Failed to scrape DeepMind jobs", details: err.toString() });
+    res.json(await runJobScraper(req.body));
+  } catch (e) {
+    res.status(500).json({ error: e.message });
   }
 });
 

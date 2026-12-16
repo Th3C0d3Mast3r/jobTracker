@@ -1,45 +1,34 @@
-"use client";
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import axios from "axios";
+"use client"
+import { useEffect } from "react"
+import { useRouter } from "next/navigation"
+import { useAppMode } from "@/lib/hooks"
+import { useSession } from "@/lib/session"
+import { useRuntime } from "@/lib/runtime"
 
+/**
+ * Gate for app pages.
+ * - No mode chosen yet → the landing page, to pick Web app or Docker.
+ * - Web app → no login; data lives in this browser.
+ * - Docker → needs a signed-in account (data syncs to the server).
+ */
 export function AuthGuard({ children }: { children: React.ReactNode }) {
-  const router = useRouter();
-  const [loading, setLoading] = useState(true);
-  const [authenticated, setAuthenticated] = useState(false);
+  const mode = useAppMode()
+  const session = useSession()
+  const runtime = useRuntime()
+  const router = useRouter()
+  // Docker mode needs an account, and a server: a plain web copy of the site has none.
+  const blocked = mode === null || (mode === "docker" && (session === null || runtime?.deployment === "web"))
 
   useEffect(() => {
-    const verifyUser = async () => {
-      try {
-        const res = await axios.get("http://localhost:6500/api/auth/getCurrentUser", {
-          withCredentials: true,
-        });
+    if (blocked) router.replace("/#start")
+  }, [blocked, router])
 
-        if (res.data?.success && res.data?.user) {
-          setAuthenticated(true);
-        } else {
-          router.replace("/login");
-        }
-      } catch (err) {
-        console.error("Auth check failed:", err);
-        router.replace("/auth");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    verifyUser();
-  }, [router]);
-
-  if (loading) {
+  if (mode === undefined || session === undefined || (mode === "docker" && !runtime) || blocked) {
     return (
-      <div className="h-screen flex items-center justify-center text-lg font-semibold text-muted-foreground">
-        Checking authentication...
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <div className="h-6 w-6 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-foreground" />
       </div>
-    );
+    )
   }
-
-  if (!authenticated) return null;
-
-  return <>{children}</>;
+  return <>{children}</>
 }

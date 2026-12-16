@@ -1,0 +1,93 @@
+# JobTracker, self-hosted: web app + API/scraper + PostgreSQL.
+#
+#   ./jobtracker.sh          (macOS / Linux)   asks about your settings, then starts everything
+#   .\jobtracker.ps1         (Windows)         same
+#
+# Plain `docker compose up` also works: it uses .env if present, otherwise the defaults below.
+# To (re)configure at any time:  docker compose run --rm setup
+name: jobtracker
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-jobtracker}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-jobtracker}
+      POSTGRES_DB: ${POSTGRES_DB:-jobtracker}
+      TZ: ${TZ:-UTC}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build:
+      context: ./backend
+      args:
+        INSTALL_BROWSER: ${INSTALL_BROWSER:-false}
+        INSTALL_AGENT_SDK: ${INSTALL_AGENT_SDK:-false}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGPORT: 5432
+      PGUSER: ${POSTGRES_USER:-jobtracker}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-jobtracker}
+      PGDATABASE: ${POSTGRES_DB:-jobtracker}
+      JWT_SECRET: ${JWT_SECRET:-}
+      ALLOW_SIGNUP: ${ALLOW_SIGNUP:-true}
+      JOBTRACKER_CONFIGURED: ${JOBTRACKER_CONFIGURED:-}
+      TZ: ${TZ:-UTC}
+      # Search agent (off unless you turn it on in setup)
+      JOBSCRAPER_AGENT_ENABLED: ${JOBSCRAPER_AGENT_ENABLED:-false}
+      JOBSCRAPER_LLM_PROVIDER: ${JOBSCRAPER_LLM_PROVIDER:-}
+      JOBSCRAPER_LLM_MODEL: ${JOBSCRAPER_LLM_MODEL:-}
+      JOBSCRAPER_LLM_BASE_URL: ${JOBSCRAPER_LLM_BASE_URL:-}
+      JOBSCRAPER_LLM_API_KEY: ${JOBSCRAPER_LLM_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # lets the agent reach a model running on your machine (e.g. Ollama)
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      BACKEND_URL: http://backend:6500
+      JOBTRACKER_DEPLOYMENT: docker
+      TZ: ${TZ:-UTC}
+    ports:
+      # WEB_BIND=127.0.0.1 keeps it on this machine; the default lets other devices on your network sync.
+      - "${WEB_BIND:-0.0.0.0}:${WEB_PORT:-3000}:3000"
+
+  # Interactive configuration wizard: writes .env. Not started by `up`.
+  setup:
+    image: alpine:3.20
+    profiles: ["setup"]
+    working_dir: /work
+    volumes:
+      - ./:/work
+    entrypoint: ["sh", "/work/setup/wizard.sh"]
+    stdin_open: true
+    tty: true
+
+  # Optional database browser:  docker compose --profile tools up -d adminer   -> http://localhost:8081
+  adminer:
+    image: adminer:4
+    profiles: ["tools"]
+    depends_on: [db]
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    ports:
+      - "127.0.0.1:${ADMINER_PORT:-8081}:8080"
+
+volumes:
+  pgdata:
