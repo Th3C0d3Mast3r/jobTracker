@@ -15,6 +15,7 @@ import { timeAgo } from "@/lib/status"
 const NAV = [
   { href: "/dashboard", label: "Applications" },
   { href: "/scraping", label: "Job Discovery" },
+  { href: "/inbox", label: "Email sync" },
 ]
 
 export function DashboardLayout({ children }: { children: React.ReactNode }) {

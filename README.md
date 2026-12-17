@@ -25,6 +25,7 @@
   <a href="#docker"><img alt="Docker ready" src="https://img.shields.io/badge/docker-ready-6B6158?style=flat-square&labelColor=1A1511&logo=docker&logoColor=F9F6F2" /></a>
   <br />
   <a href="#the-companies"><img alt="87 companies" src="https://img.shields.io/badge/companies-87-E04E24?style=flat-square&labelColor=1A1511" /></a>
+  <a href="#email-sync"><img alt="Email sync: Gmail, read-only" src="https://img.shields.io/badge/email%20sync-Gmail%2C%20read--only-6B6158?style=flat-square&labelColor=1A1511&logo=gmail&logoColor=F9F6F2" /></a>
   <a href="#the-web-app"><img alt="Web app: launching soon" src="https://img.shields.io/badge/web%20app-launching%20soon-E04E24?style=flat-square&labelColor=1A1511" /></a>
   <img alt="Sign-ups needed: none" src="https://img.shields.io/badge/sign--ups%20needed-none-6B6158?style=flat-square&labelColor=1A1511" />
   <a href="https://github.com/Th3C0d3Mast3r/jobTracker/commits"><img alt="Last commit" src="https://img.shields.io/github/last-commit/Th3C0d3Mast3r/jobTracker?style=flat-square&labelColor=1A1511&color=6B6158" /></a>
@@ -35,6 +36,8 @@
   <a href="#quick-start">Quick start</a> ·
   <a href="#a-tour">Tour</a> ·
   <a href="#the-companies">Companies</a> ·
+  <a href="#email-sync">Email sync</a> ·
+  <a href="#deploy-on-vercel">Vercel</a> ·
   <a href="#docker">Docker</a> ·
   <a href="#local-development">Local development</a> ·
   <a href="#how-it-works">How it works</a> ·
@@ -67,6 +70,7 @@ Job hunting means twenty browser tabs, a spreadsheet you stopped updating in wee
 | **Fine-tune per company** | Different keywords, city, experience level, team or job type for each company, remembered between visits. |
 | **A ledger, not a spreadsheet** | Saved → Applied → Interviewing → Offered or Rejected, with a status history for every application, notes, links, search and sorting. |
 | **Save straight from a search** | One click turns an opening into a tracked application. Jobs you already track are marked. |
+| **Updates from your inbox** | Connect Gmail (read-only) and JobTracker finds a year of application confirmations, interview invites, offers and rejections, then updates your ledger once you've reviewed each change. |
 | **No account needed** | The web app keeps everything in your browser's IndexedDB. Nothing to sign up for, nothing stored on a server. |
 | **Or host it yourself** | One command starts the Docker stack: PostgreSQL, accounts, and sync between your laptop and phone. |
 | **You own your data** | Export a JSON backup in the web app, or `pg_dump` your own database in Docker. |
@@ -136,6 +140,10 @@ npm run dev
 
 Open **http://localhost:3000** and choose **Web app**. Details in [Local development](#local-development).
 
+### Web app, on Vercel
+
+Two Vercel projects from this one repository, free plan included: see [Deploy on Vercel](#deploy-on-vercel).
+
 <br />
 
 ## A tour
@@ -175,7 +183,18 @@ Every company card has a sliders button. Set its own keywords (or click a role c
 
 <p align="center"><img src="docs/screenshots/08-fine-tune.png" alt="Fine-tune dialog for Oracle: role chips, location, and experience levels with counts" width="860" /></p>
 
-### 6 · Self-hosted: sign in, and it syncs
+### 6 · Update from your email
+
+Connect Gmail and JobTracker reads the emails that match a job search: confirmations, interview invites, assessments, offers and rejections. You get a list of status updates and new applications, each with its emails and the sentence that decided it. Tick what's right, fix what isn't, and apply. More in [Email sync](#email-sync).
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/11-email-sync.png" alt="Email sync page: range picker, Connect Gmail button and a panel explaining what happens to your email" /></td>
+<td width="50%"><img src="docs/screenshots/12-email-review.png" alt="Review list: Google moves from Applied to Interviewing, Stripe from Applied to Rejected with its three emails listed" /></td>
+</tr>
+</table>
+
+### 7 · Self-hosted: sign in, and it syncs
 
 On your own Docker server, the second panel becomes a sign-in form. The header shows the sync state; the profile menu has **Sync now**, backups and **Sign out**.
 
@@ -199,9 +218,57 @@ The web app is the whole of JobTracker with no server-side storage at all:
 - **Live across tabs.** Change something in one tab and every other open tab updates instantly.
 - **Backups are files.** Profile menu → **Export backup** saves a JSON file; **Import backup** restores it, on this or any other browser.
 - **Job search goes through the site's server**, because browsers can't read other sites' careers pages directly. Only your search (keywords, place, company) is sent, and nothing is stored there.
+- **[Email sync](#email-sync) runs in your browser too.** It talks to Gmail directly; no JobTracker server sees your email.
 
 > [!WARNING]
 > Clearing this site's data in your browser (or using a private window) deletes your tracker. Export a backup now and then, or use [Docker](#docker) if you want a server copy.
+
+<br />
+
+## Email sync
+
+Most of a job hunt happens in your inbox: *thanks for applying*, *pick a time for your interview*, *unfortunately…*. **Email sync** finds those emails in Gmail and updates your ledger from them, but only after you've seen and approved every change.
+
+### What it does
+
+1. **Gmail does the first filtering.** JobTracker asks Gmail for messages from the last 3, 6 or 12 months that contain application phrases (*thank you for applying*, *we regret*, *interview invitation*, *online assessment*…) or come from a hiring platform (Greenhouse, Lever, Workday, SmartRecruiters, iCIMS, Ashby, HackerRank, Codility…). Job alerts and chats are excluded. Nothing outside that search is downloaded.
+2. **Each match is read in your browser** and checked: is it about one of *your* applications? If so, which company (from the sender's domain, the name a hiring platform sends under, or the text), which role, and which stage: **Applied**, **Interviewing** (interviews, assessments, coding tests), **Offered** or **Rejected**. Newsletters, job alerts and other kinds of application (credit cards, admissions) are dropped.
+3. **Emails are grouped.** The same company and role, the same thread, or the same job ID become one item with a dated history, matched against the applications you already track.
+4. **You review.** *Status updates* and *new applications* are listed separately. Each shows its emails (with links to open them in Gmail) and the sentence that decided its status. Edit the role or company, change the status, untick anything wrong. Guesses are marked **check** and start unticked.
+5. **Apply.** New applications get the dates the emails were sent; existing ones move forward and keep their history. Dismissed items aren't suggested again.
+
+After the first scan, each sync only reads email newer than the last one.
+
+### Set it up (once, about five minutes)
+
+Gmail only lets an app read mail through a Google Cloud project you approve. The **Email sync** page walks you through it:
+
+1. Enable the [Gmail API](https://console.cloud.google.com/apis/library/gmail.googleapis.com) in a Google Cloud project.
+2. **Google Auth Platform → Audience**: choose **External**, keep it in **Testing**, and add your Gmail address as a test user.
+3. **Data Access**: add the `gmail.readonly` scope.
+4. **Clients**: create a **Web application** client. Under **Authorized JavaScript origins**, add the address you open JobTracker at, for example `http://localhost:3000`.
+5. Paste the **Client ID** on the Email sync page. It isn't a secret: it only identifies your project.
+
+Hosting it for several people? Put the client ID in `.env` as `GOOGLE_CLIENT_ID` (the setup wizard asks) and nobody has to paste it. For local development, put it in `frontend/.env.local`.
+
+Google will say it *hasn't verified this app*. That's expected for a project only you use: choose **Continue**. Google only accepts `http://localhost` or HTTPS addresses as origins, so to use Email sync from another device, serve JobTracker over HTTPS.
+
+### What happens to your email
+
+| | |
+|---|---|
+| **Permission** | `gmail.readonly`: read and search. JobTracker can't send, delete, label or change anything. |
+| **Where it runs** | In your browser. It talks to Gmail directly; no JobTracker server sees your email or your Google token. |
+| **The token** | Comes from Google's sign-in popup, is kept in memory only (never saved), and expires within an hour. **Disconnect** revokes it. |
+| **What's kept** | For each application: links to its emails (Gmail ID, subject and date). For emails that weren't about a job: only the Gmail ID and date, so they're skipped next time. Never the text. |
+| **In Docker mode** | Applications and their email links sync to your server like any other change. The list of skipped emails stays on the device. |
+
+### Limits
+
+- **Gmail only** for now.
+- **Rules, not AI.** It's tuned for the usual English-language hiring emails. Unusual wording can be missed, and a company or role can be misread. That's why nothing is saved without your review.
+- **Up to 3,000 emails per scan.** Scan again to continue from there.
+- **About an hour of access.** After that, the next scan opens Google's popup again (one click).
 
 <br />
 
@@ -239,6 +306,62 @@ The web app is the whole of JobTracker with no server-side storage at all:
 | Their own sites | Amazon, Google, Apple, Atlassian |
 
 Adding a company is usually one line. See [`backend/jobscraper/README.md`](backend/jobscraper/README.md).
+
+<br />
+
+## Deploy on Vercel
+
+The web app runs on Vercel's free plan. Your users' data never touches Vercel: it lives in each visitor's own browser (IndexedDB), exactly as when you run it locally.
+
+Job Discovery needs Python, and Vercel's Next.js functions don't have it. So the repository deploys as **two Vercel projects**:
+
+| Project | Root Directory | What it is |
+|---|---|---|
+| **scraper** | `backend` | One Python function, `POST /api/scrape/run`, that runs the job scraper. Only `api/`, `jobscraper/` and `requirements.txt` are uploaded (see [`backend/.vercelignore`](backend/.vercelignore)); the Express server stays out. |
+| **web** | `frontend` | The Next.js app. Its job search calls the scraper project. |
+
+### 1 · Make a shared secret
+
+Any long random string. It stops other people from using your scraper URL. For example:
+
+```sh
+openssl rand -hex 32
+```
+
+### 2 · Deploy the scraper
+
+1. On Vercel: **Add New… → Project**, and import your fork of this repository.
+2. **Root Directory**: `backend`. **Framework Preset**: Other. Leave the build settings empty.
+3. **Environment Variables**: `JOBSCRAPER_TOKEN` = your secret.
+4. **Deploy**. Opening `https://<scraper>.vercel.app/api/scrape/run` should show `{"ok": true, "service": "jobscraper", "protected": true}`.
+
+### 3 · Deploy the web app
+
+1. **Add New… → Project** again, the same repository.
+2. **Root Directory**: `frontend`. Vercel detects **Next.js**.
+3. **Environment Variables**:
+
+   | Name | Value |
+   |---|---|
+   | `JOBSCRAPER_URL` | `https://<scraper>.vercel.app` (no trailing slash) |
+   | `JOBSCRAPER_TOKEN` | the same secret |
+   | `GOOGLE_CLIENT_ID` | optional, for [Email sync](#email-sync) |
+
+4. **Deploy**, then open `https://<web>.vercel.app` and choose **Web app**.
+
+### 4 · Email sync (optional)
+
+In your Google Cloud client, add `https://<web>.vercel.app` (and any custom domain) under **Authorized JavaScript origins**. Put the client ID in `GOOGLE_CLIENT_ID` and redeploy, or paste it on the Email sync page. While the Google project stays in **Testing**, only the test users you list can connect Gmail (up to 100). Opening it to everyone requires Google's verification of the `gmail.readonly` scope, which includes a security assessment.
+
+### Good to know
+
+- **Data belongs to the address.** IndexedDB is per domain, so `your-app.vercel.app`, each preview URL and a custom domain each have their own, separate data. Pick one address and keep it; switching means Export backup → Import backup.
+- **Some careers sites refuse cloud servers.** A few companies block traffic from data centres, so they may return fewer jobs (or a link) on Vercel than from your own machine. Continental needs a headless browser and is link-only here.
+- **Keep the scraper's production URL public.** If you turn on Vercel's Deployment Protection for the scraper project's production domain, the web app's requests get blocked. The secret is what protects it.
+- **Limits.** Each search is one function call of a few seconds; the scraper's limit is set to 300 s in [`backend/vercel.json`](backend/vercel.json), the Hobby maximum. Vercel's Hobby plan is for personal, non-commercial use.
+- **Updates** deploy themselves: both projects rebuild on every push to the branch you connected.
+
+Want accounts and sync between devices, or everything on hardware you control? That's the [Docker](#docker) version, not Vercel.
 
 <br />
 
@@ -328,6 +451,7 @@ The same commands work as `.\jobtracker.ps1 <command>` on Windows. Plain `docker
 | `JOBSCRAPER_AGENT_ENABLED` | `false` | Turns on the optional search agent |
 | `JOBSCRAPER_LLM_PROVIDER` | – | `ollama`, `openai_compatible` or `anthropic` |
 | `JOBSCRAPER_LLM_MODEL` / `_BASE_URL` / `_API_KEY` | – | The model to use. `host.docker.internal` reaches a model running on the host (e.g. Ollama) |
+| `GOOGLE_CLIENT_ID` | – | Google OAuth client ID for [Email sync](#email-sync). Without it, each person pastes their own |
 | `TZ` | `UTC` | Container time zone |
 
 See [`.env.example`](.env.example) for a commented template.
@@ -386,10 +510,13 @@ The backend creates its tables on start-up.
 |---|---|---|
 | frontend | `JOBTRACKER_DEPLOYMENT` | `docker` shows the sign-in form and enables sync |
 | frontend | `BACKEND_URL` | Backend address. When set, job search also runs there |
+| frontend | `JOBSCRAPER_URL`, `JOBSCRAPER_TOKEN` | Run job search on a separate scraper service (the [Vercel](#deploy-on-vercel) setup), with its shared secret. `JOBSCRAPER_URL` wins over `BACKEND_URL` |
 | frontend | `PYTHON_BIN`, `JOBSCRAPER_DIR`, `JOBSCRAPER_TIMEOUT_MS` | Local scraper: interpreter, `backend` folder, time limit (180 s) |
+| frontend | `GOOGLE_CLIENT_ID` | Google OAuth client ID for [Email sync](#email-sync) (read when the page asks, so no rebuild needed) |
 | backend | `PGHOST` … `PGDATABASE` or `DATABASE_URL` | PostgreSQL connection. When neither is set the backend uses MongoDB (`MONGO_URI`), the original v1.0 setup |
 | backend | `JWT_SECRET`, `ALLOW_SIGNUP`, `PORT` | See [Settings](#settings-env) |
 | scraper | `JOBSCRAPER_AGENT_*`, `JOBSCRAPER_LLM_*` | Search agent (off by default) |
+| scraper, backend | `JOBSCRAPER_TOKEN` | When set, `POST /api/scrape/run` only answers requests carrying `Authorization: Bearer <token>` |
 
 ### Try the scraper on its own
 
@@ -410,6 +537,7 @@ flowchart LR
   subgraph Browser
     UI["Next.js UI"] <--> IDB[("IndexedDB<br/>your data")]
   end
+  UI -- "Email sync (read-only)" --> GMAIL["Gmail API"]
   UI -- "search" --> NEXT["Next.js server<br/>/api/scrape"]
   NEXT -- "web app" --> PY["Python jobscraper"]
   NEXT -- "Docker" --> API["Express backend"]
@@ -422,18 +550,21 @@ flowchart LR
 - **The UI always reads and writes IndexedDB.** In the web app that's the only copy. In Docker mode each account gets its own local database, and a sync engine keeps it in step with PostgreSQL.
 - **Job search** sends `{company, keywords, place}` to the server, which runs the Python scraper. In Docker the frontend container has no Python, so the request goes to the backend.
 - **The scraper** calls each company's hiring platform the way its own careers page does, normalises the results, and filters by place. Per-company experience, team and job-type filters run in the browser.
+- **Email sync** goes straight from the browser to the Gmail API. Classifying and matching (`frontend/lib/mail/`) are plain functions, with no server step and no AI model.
 
 ### Project structure
 
 ```
 jobTracker/
 ├── frontend/                    # Next.js 15 app (App Router, Tailwind v4, shadcn/ui)
-│   ├── app/                     #   landing, /dashboard, /scraping, API routes
+│   ├── app/                     #   landing, /dashboard, /scraping, /inbox (email sync), API routes
 │   │   └── api/                 #   scrape, logo, runtime, server/[...path] (proxy to the backend)
 │   ├── components/              #   ledger, discovery cards, fine-tune dialog, results panel, …
 │   └── lib/                     #   db.ts (IndexedDB), sync.ts, session.ts, facets.ts, …
+│       └── mail/                #   Gmail client, email classifier, grouping and matching
 ├── backend/
 │   ├── server.js                # Express: /api/v2 (accounts + sync), /api/scrape, legacy v1 routes
+│   ├── api/scrape/run.py        #   the scraper as a Vercel Python function (vercel.json, .vercelignore)
 │   ├── src/sql/                 #   PostgreSQL schema, migrations, accounts and sync routes
 │   ├── jobscraper/              # Python: adapters per hiring platform, company list, optional agent
 │   ├── requirements.txt
@@ -454,6 +585,11 @@ JobTracker holds a list of where you've applied: not secret, but personal. Here'
 **Web app**
 - Your tracker never leaves your browser. The server only sees what you search for, and doesn't store it.
 - Anyone who can use your browser profile can see your tracker, as with any site data. There is no password on the web app.
+
+**Email sync**
+- Google's popup hands the access token to the page. It's kept in memory, never written to storage, never sent to a JobTracker server, and expires within an hour. **Disconnect** revokes it with Google.
+- The permission is read-only. Only messages matching the job search are downloaded, and the text of an email is never stored: applications keep a link (Gmail ID, subject, date), and other emails only their Gmail ID.
+- You approve every change before it's saved.
 
 **Docker: who can reach it**
 - Only the web port is published. **PostgreSQL and the backend are not reachable from outside Docker**; the browser talks to the backend through the frontend's `/api/server` proxy.
@@ -484,8 +620,9 @@ JobTracker holds a list of where you've applied: not secret, but personal. Here'
 4. **No password reset or email verification.** Lost a password? Reset it in the database (`./jobtracker.sh psql`) or create a new account.
 5. **Containers aren't locked down further** (no read-only filesystem or dropped capabilities yet).
 6. **Images aren't pinned by digest.** Builds use the latest `node`, `postgres` and Python packages, which brings fixes but also trusts those publishers.
-7. **The legacy v1 API** (MongoDB, Gmail sync) is still in the backend for the original setup. The Docker stack doesn't use or configure it.
-8. **No independent audit.** These protections were designed and tested by the author.
+7. **The legacy v1 API** (MongoDB, server-side Gmail sync) is still in the backend for the original setup. The Docker stack doesn't use or configure it.
+8. **`gmail.readonly` covers your whole mailbox.** Google has no narrower permission that allows searching. JobTracker only asks for job-related messages, but while a token is live (up to an hour), a script running in the page could read any email. Same XSS caveat as point 3: **Disconnect** when you're done, and use your own Google project.
+9. **No independent audit.** These protections were designed and tested by the author.
 
 ### Before you open it to other devices
 
@@ -539,6 +676,24 @@ Check that `WEB_BIND` is `0.0.0.0`, then open `http://<server's LAN IP>:3000`. O
 </details>
 
 <details>
+<summary><b>Google says "Access blocked" or "has not completed the Google verification process"</b></summary>
+
+Your Gmail address isn't a test user of the Google project. Add it under **Google Auth Platform → Audience → Test users**, then connect again.
+</details>
+
+<details>
+<summary><b>Google says <code>origin_mismatch</code> or "not a valid origin"</b></summary>
+
+The address in your browser's address bar (scheme, host and port, for example `http://localhost:3000`) must be listed under **Authorized JavaScript origins** of the client. Changes can take a few minutes to apply. Google doesn't accept plain `http://` LAN addresses such as `http://192.168.1.20:3000`; use HTTPS for those.
+</details>
+
+<details>
+<summary><b>Email sync missed an email, or read it wrong</b></summary>
+
+Untick or edit it in the review list. Emails you dismiss aren't suggested again; **Suggest dismissed again** on the Email sync page brings them back, and **Forget email history** makes the next sync read the whole range again.
+</details>
+
+<details>
 <summary><b>Windows says running scripts is disabled</b></summary>
 
 Use `powershell -ExecutionPolicy Bypass -File .\jobtracker.ps1`. It only applies to that one run.
@@ -564,8 +719,9 @@ JobTracker reads public job listings for your own job search. Please keep it tha
 |---|---|---|
 | v1.0.x | CRUD tracker, auth, first scrapers, Gmail sync | Released 2025 |
 | v1.1.0 | 87 companies, fine-tuning, logos, IndexedDB web app, Docker with PostgreSQL and sync | Testing |
+| unreleased | Email sync: update applications from a year of Gmail, read-only, in the browser | In development |
 | next | Hosted web app | Launching soon |
-| later | Login rate limiting, HTTPS guide, stricter containers, more companies | Planned |
+| later | Outlook and other mail providers, login rate limiting, HTTPS guide, stricter containers, more companies | Planned |
 
 Full details in the [changelog](CHANGELOG.md).
 

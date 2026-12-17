@@ -63,6 +63,7 @@ services:
     environment:
       BACKEND_URL: http://backend:6500
       JOBTRACKER_DEPLOYMENT: docker
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       TZ: ${TZ:-UTC}
     ports:
       # WEB_BIND=127.0.0.1 keeps it on this machine; the default lets other devices on your network sync.

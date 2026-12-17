@@ -22,12 +22,29 @@ export interface JobApplication {
   salary?: string
   status: JobStatus
   url?: string
-  source?: "manual" | "discovery"
+  source?: "manual" | "discovery" | "email"
   appliedDate: string       // when it was added
   lastUpdate: string
   description?: string
   notes?: string
   timeline?: StatusChange[]
+  emails?: EmailLink[]      // emails this application was built from (Gmail sync)
+}
+
+/** A pointer to an email about an application. The email itself stays in Gmail. */
+export interface EmailLink {
+  id: string
+  threadId: string
+  subject: string
+  date: string
+  status: JobStatus
+}
+
+/** Gmail messages already looked at, so a later sync skips them. Kept on this device only. */
+export interface MailSeen {
+  id: string
+  date: string
+  decision: "imported" | "unchanged" | "dismissed" | "not-job"
 }
 
 export type NewJob = Omit<JobApplication, "id" | "appliedDate" | "lastUpdate" | "timeline">
@@ -84,9 +101,9 @@ export interface Profile {
   createdAt: string
 }
 
-type StoreName = "jobs" | "watchlist" | "scrapes" | "searches" | "meta" | "prefs" | "outbox"
+type StoreName = "jobs" | "watchlist" | "scrapes" | "searches" | "meta" | "prefs" | "outbox" | "mail"
 
-const DB_VERSION = 4
+const DB_VERSION = 5
 
 let opened: { name: string; promise: Promise<IDBDatabase> } | null = null
 
@@ -114,6 +131,8 @@ function openDB(): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains("prefs")) db.createObjectStore("prefs", { keyPath: "company_id" })
       // v4: changes waiting to be sent to the server (Docker version only)
       if (!db.objectStoreNames.contains("outbox")) db.createObjectStore("outbox", { keyPath: "k" })
+      // v5: Gmail messages already handled by email sync
+      if (!db.objectStoreNames.contains("mail")) db.createObjectStore("mail", { keyPath: "id" })
     }
     req.onsuccess = () => {
       const db = req.result
@@ -295,6 +314,72 @@ export const jobsDB = {
     await run("jobs", "readwrite", s => s.put(job))
     await track("jobs", job.id, job)
   },
+
+  /** Add an application found in your email, with the dates the emails were sent. */
+  async addFromEmail(job: Omit<JobApplication, "id" | "lastUpdate">): Promise<JobApplication> {
+    const newest = job.emails?.[job.emails.length - 1]?.date ?? new Date().toISOString()
+    const ready = normalize({ ...job, id: newId(), lastUpdate: newest, source: "email" })
+    await run("jobs", "readwrite", s => s.add(ready))
+    await track("jobs", ready.id, ready)
+    return ready
+  },
+
+  /** Apply what new emails say to an application you already track. */
+  async updateFromEmail(id: string, status: JobStatus, emails: EmailLink[], timeline: StatusChange[]) {
+    const prev = await run<any>("jobs", "readonly", s => s.get(id))
+    if (!prev) return
+    const job = normalize(prev)
+    const known = new Set((job.emails ?? []).map(e => e.id))
+    const lastDate = job.timeline?.[job.timeline.length - 1]?.date ?? ""
+    const updated: JobApplication = {
+      ...job,
+      status,
+      lastUpdate: [job.lastUpdate, ...emails.map(e => e.date)].sort().pop()!,
+      emails: [...(job.emails ?? []), ...emails.filter(e => !known.has(e.id))].sort((a, b) => a.date.localeCompare(b.date)),
+      timeline: [...(job.timeline ?? []), ...timeline.filter(t => t.date > lastDate)]
+        .filter((t, i, all) => i === 0 || all[i - 1].status !== t.status),
+    }
+    if (updated.timeline![updated.timeline!.length - 1]?.status !== status) {
+      updated.timeline!.push({ status, date: emails[emails.length - 1]?.date ?? updated.lastUpdate })
+    }
+    await run("jobs", "readwrite", s => s.put(updated))
+    await track("jobs", id, updated)
+  },
+
+  /** Link emails to an application without changing its status. */
+  async linkEmails(id: string, emails: EmailLink[]) {
+    const prev = await run<any>("jobs", "readonly", s => s.get(id))
+    if (!prev) return
+    const known = new Set((prev.emails ?? []).map((e: EmailLink) => e.id))
+    const fresh = emails.filter(e => !known.has(e.id))
+    if (!fresh.length) return
+    const updated = { ...prev, emails: [...(prev.emails ?? []), ...fresh].sort((a: EmailLink, b: EmailLink) => a.date.localeCompare(b.date)) }
+    await run("jobs", "readwrite", s => s.put(updated))
+    await track("jobs", id, updated)
+  },
+}
+
+// ------------------------------------------------------------------ email sync bookkeeping
+export const mailDB = {
+  async seenIds(): Promise<Set<string>> {
+    const keys = (await run<IDBValidKey[]>("mail", "readonly", s => s.getAllKeys())) ?? []
+    return new Set(keys.map(String))
+  },
+  async getAll(): Promise<MailSeen[]> {
+    return (await run<MailSeen[]>("mail", "readonly", s => s.getAll())) ?? []
+  },
+  async mark(rows: MailSeen[]) {
+    if (!rows.length) return
+    await run("mail", "readwrite", s => { for (const r of rows) s.put(r) })
+  },
+  /** Let dismissed emails be suggested again. */
+  async undismiss() {
+    const all = await mailDB.getAll()
+    await run("mail", "readwrite", s => { for (const r of all) if (r.decision === "dismissed") s.delete(r.id) })
+  },
+  async clear() {
+    await run("mail", "readwrite", s => s.clear())
+  },
 }
 
 // ------------------------------------------------------------------ watchlist
@@ -410,5 +495,5 @@ export async function importData(file: File): Promise<{ jobs: number }> {
 }
 
 export async function wipeAll() {
-  for (const st of ALL_STORES) await run(st, "readwrite", s => s.clear())
+  for (const st of [...ALL_STORES, "mail" as StoreName]) await run(st, "readwrite", s => s.clear())
 }

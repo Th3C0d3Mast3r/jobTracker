@@ -92,6 +92,7 @@ JOBSCRAPER_LLM_MODEL="$(current JOBSCRAPER_LLM_MODEL "")"
 JOBSCRAPER_LLM_BASE_URL="$(current JOBSCRAPER_LLM_BASE_URL "")"
 JOBSCRAPER_LLM_API_KEY="$(current JOBSCRAPER_LLM_API_KEY "")"
 INSTALL_AGENT_SDK="$(current INSTALL_AGENT_SDK false)"
+GOOGLE_CLIENT_ID="$(current GOOGLE_CLIENT_ID "")"
 TZ_VALUE="$(current TZ "${TZ:-UTC}")"
 HAD_ENV=0; [ -f "$ENV_FILE" ] && HAD_ENV=1
 OLD_PG_PASSWORD="$POSTGRES_PASSWORD"
@@ -171,6 +172,17 @@ if [ "$CUSTOMISE" = true ]; then
   fi
 
   say ""
+  say "${B}Email sync (optional)${R}"
+  say "  ${D}A Google OAuth client ID lets everyone using this copy connect Gmail without pasting one."
+  say "  Make a Web client in Google Cloud with http://localhost:$WEB_PORT as an authorized JavaScript origin.${R}"
+  GCID_WAS="$GOOGLE_CLIENT_ID"
+  while :; do
+    ask_plain GOOGLE_CLIENT_ID "Google client ID (Enter to keep, - for none)" "${GCID_WAS:-none}"
+    case "$GOOGLE_CLIENT_ID" in -|none) GOOGLE_CLIENT_ID=""; break ;; *.apps.googleusercontent.com) break ;; esac
+    say "  A client ID ends in .apps.googleusercontent.com."
+  done
+
+  say ""
   say "${B}Other${R}"
   ask_plain TZ_VALUE "Time zone (e.g. Asia/Kolkata)" "$TZ_VALUE"
 fi
@@ -201,6 +213,7 @@ JOBSCRAPER_LLM_MODEL=$JOBSCRAPER_LLM_MODEL
 JOBSCRAPER_LLM_BASE_URL=$JOBSCRAPER_LLM_BASE_URL
 JOBSCRAPER_LLM_API_KEY=$JOBSCRAPER_LLM_API_KEY
 INSTALL_AGENT_SDK=$INSTALL_AGENT_SDK
+GOOGLE_CLIENT_ID=$GOOGLE_CLIENT_ID
 TZ=$TZ_VALUE
 EOF
 mv "$TMP" "$ENV_FILE"
@@ -218,4 +231,5 @@ if [ "$JOBSCRAPER_AGENT_ENABLED" = true ]; then
 else
   say "  Search agent   off"
 fi
+say "  Email sync     $( [ -n "$GOOGLE_CLIENT_ID" ] && echo "client ID set" || echo 'each person pastes their own client ID' )"
 say ""

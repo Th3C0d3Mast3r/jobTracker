@@ -1,0 +1,9 @@
+# Vercel deploys only the job scraper from this folder (see README, "Deploy on Vercel").
+# Everything else (the Express server, node_modules, .env) stays out of the deployment.
+/*
+!/api
+!/jobscraper
+!/requirements.txt
+!/vercel.json
+!/.python-version
+**/__pycache__

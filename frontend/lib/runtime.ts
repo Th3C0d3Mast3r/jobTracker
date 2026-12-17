@@ -1,7 +1,7 @@
 "use client"
 import { useEffect, useState } from "react"
 
-export interface Runtime { deployment: "web" | "docker"; signup?: boolean; firstUser?: boolean; serverUp?: boolean }
+export interface Runtime { deployment: "web" | "docker"; signup?: boolean; firstUser?: boolean; serverUp?: boolean; googleClientId?: string | null }
 
 let cached: Promise<Runtime> | null = null
 

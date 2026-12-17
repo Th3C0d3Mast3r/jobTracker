@@ -1,7 +1,8 @@
 // Server-only bridge to the Python scraper in backend/jobscraper.
 // Sends a JSON request on stdin to `python -m jobscraper stdin` and reads JSON back.
-// When BACKEND_URL is set (the Docker setup, where this container has no Python), the request goes
-// to the backend's POST /api/scrape/run instead, which runs the same command there.
+// When JOBSCRAPER_URL (Vercel: the scraper project) or BACKEND_URL (Docker) is set, this server has no
+// Python, so the request goes to that service's POST /api/scrape/run, which runs the same command there.
+// JOBSCRAPER_TOKEN, if set, is sent as a bearer token so only this frontend can use that service.
 import { spawn } from "child_process"
 import path from "path"
 
@@ -20,7 +21,8 @@ export type ScrapeRequest = {
 }
 
 export function runJobScraper<T = any>(req: ScrapeRequest): Promise<T> {
-  if (process.env.BACKEND_URL) return runRemote<T>(req)
+  const remote = process.env.JOBSCRAPER_URL || process.env.BACKEND_URL
+  if (remote) return runRemote<T>(remote, req)
   return new Promise((resolve, reject) => {
     const py = spawn(PYTHON, ["-m", "jobscraper", "stdin"], {
       cwd: BACKEND_DIR,
@@ -53,10 +55,11 @@ export function runJobScraper<T = any>(req: ScrapeRequest): Promise<T> {
   })
 }
 
-async function runRemote<T>(req: ScrapeRequest): Promise<T> {
-  const res = await fetch(`${process.env.BACKEND_URL!.replace(/\/$/, "")}/api/scrape/run`, {
+async function runRemote<T>(base: string, req: ScrapeRequest): Promise<T> {
+  const token = process.env.JOBSCRAPER_TOKEN
+  const res = await fetch(`${base.replace(/\/$/, "")}/api/scrape/run`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     body: JSON.stringify(req),
     signal: AbortSignal.timeout(TIMEOUT_MS),
     cache: "no-store",

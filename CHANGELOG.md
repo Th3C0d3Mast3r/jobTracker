@@ -2,6 +2,19 @@
 
 All notable changes to JobTracker. Dates are YYYY-MM-DD.
 
+## [Unreleased]
+
+### Added
+- **Email sync** (`/inbox`): connect Gmail read-only and update your applications from up to a year of email. Gmail filters by a job search first; each match is read in the browser and sorted into Applied, Interviewing, Offered or Rejected, grouped by company and role, and matched to applications you already track. Nothing is saved until you review it. Later syncs only read newer mail.
+  - Runs entirely in the browser with Google Identity Services: the token stays in memory and no JobTracker server sees your email. Only links to emails (ID, subject, date) are kept with applications; other emails keep only their Gmail ID.
+  - Works in the web app and in Docker mode. Set `GOOGLE_CLIENT_ID` (the setup wizard asks) or paste a client ID on the page.
+- Applications show their linked emails and a history dated from those emails.
+- **Deploy on Vercel**: the scraper deploys as its own Vercel project (`backend/api/scrape/run.py`, a Python function), and the web app reaches it through `JOBSCRAPER_URL`. An optional `JOBSCRAPER_TOKEN` keeps strangers off it, on Vercel and in Docker.
+
+### Changed
+- Removed the outdated `frontend/pnpm-lock.yaml`; the project uses npm (`package-lock.json`).
+- The IndexedDB database is now version 5 (adds a store of already-handled Gmail message IDs). Existing data is kept.
+
 ## [1.1.0] - Unreleased
 
 The big one: JobTracker becomes two products in one. A no-account **web app** that keeps everything in your browser, and a **self-hosted Docker** stack with accounts and sync.

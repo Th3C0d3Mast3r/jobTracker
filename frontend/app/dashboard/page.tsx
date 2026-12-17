@@ -9,8 +9,9 @@ import { DashboardLayout } from "@/components/dashboard-layout"
 import { AddJobDialog } from "@/components/add-job-dialog"
 import {
   PlusIcon, PencilIcon, TrashIcon, MagnifyingGlassIcon, ArrowTopRightOnSquareIcon, MapPinIcon,
-  ChevronDownIcon, BanknotesIcon,
+  ChevronDownIcon, BanknotesIcon, EnvelopeIcon,
 } from "@heroicons/react/24/outline"
+import { gmailLink } from "@/lib/mail/sync"
 import { JOB_STATUSES, jobsDB, type JobApplication, type JobStatus, type NewJob } from "@/lib/db"
 import { useJobs, useProfile } from "@/lib/hooks"
 import { STATUS_META, timeAgo } from "@/lib/status"
@@ -189,6 +190,11 @@ function JobRow({ job, brand, onStatus, onEdit, onRemove }: {
           <div className="flex items-center gap-2">
             <h3 className="truncate font-medium">{job.position}</h3>
             {job.source === "discovery" && <span className="eyebrow rounded border px-1.5 py-px text-[9.5px]">Found here</span>}
+            {!!job.emails?.length && (
+              <span className="flex items-center gap-1 rounded border px-1.5 py-px font-mono text-[10px] text-muted-foreground" title="Emails linked by email sync">
+                <EnvelopeIcon className="h-3 w-3" />{job.emails.length}
+              </span>
+            )}
           </div>
           <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
             <span className="text-foreground/80">{job.company}</span>
@@ -228,7 +234,24 @@ function JobRow({ job, brand, onStatus, onEdit, onRemove }: {
             {job.description && <Detail label="Description">{job.description}</Detail>}
             {job.notes && <Detail label="Notes">{job.notes}</Detail>}
             {job.jobID && <Detail label="Job ID">{job.jobID}</Detail>}
-            {!job.description && !job.notes && !job.jobID && <p className="text-muted-foreground">No notes yet. Use Edit to add some.</p>}
+            {!job.description && !job.notes && !job.jobID && !job.emails?.length && <p className="text-muted-foreground">No notes yet. Use Edit to add some.</p>}
+            {!!job.emails?.length && (
+              <div>
+                <div className="eyebrow">Emails</div>
+                <ul className="mt-1 space-y-1">
+                  {[...job.emails].reverse().map(e => (
+                    <li key={e.id}>
+                      <a href={gmailLink(e.threadId)} target="_blank" rel="noopener noreferrer"
+                         className="group/mail flex items-center gap-2 hover:text-foreground">
+                        <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${STATUS_META[e.status]?.dot ?? "bg-muted-foreground"}`} />
+                        <span className="w-20 shrink-0 font-mono text-xs text-muted-foreground">{new Date(e.date).toLocaleDateString()}</span>
+                        <span className="truncate group-hover/mail:underline">{e.subject || "(no subject)"}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
           <div>
             <div className="eyebrow mb-3">History</div>

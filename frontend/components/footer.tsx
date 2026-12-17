@@ -12,6 +12,7 @@ const COLUMNS = [
     links: [
       { label: "Applications", href: "/dashboard" },
       { label: "Job Discovery", href: "/scraping" },
+      { label: "Email sync", href: "/inbox" },
       { label: "Choose how to run it", href: "/#start" },
     ],
   },
