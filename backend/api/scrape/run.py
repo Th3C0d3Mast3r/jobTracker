@@ -20,6 +20,11 @@ if ROOT not in sys.path:
 from jobscraper.__main__ import handle  # noqa: E402
 
 ACTIONS = {"list", "scrape", "scan", "agent-status"}
+
+
+def _token() -> str:
+    # Pasted secrets often carry a stray space or line break: ignore those.
+    return os.environ.get("JOBSCRAPER_TOKEN", "").strip()
 MAX_BODY = 64 * 1024
 
 
@@ -34,13 +39,17 @@ class handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def _authorised(self) -> bool:
-        token = os.environ.get("JOBSCRAPER_TOKEN", "")
+        token = _token()
         if not token:
             return True
-        return hmac.compare_digest(self.headers.get("Authorization", ""), f"Bearer {token}")
+        sent = self.headers.get("Authorization", "").strip()
+        if sent[:7].lower() == "bearer ":
+            sent = sent[7:].strip()
+        return hmac.compare_digest(sent.encode(), token.encode())
 
     def do_GET(self) -> None:
-        self._send(200, {"ok": True, "service": "jobscraper", "protected": bool(os.environ.get("JOBSCRAPER_TOKEN"))})
+        # The length (never the value) helps spot a secret pasted with extra characters.
+        self._send(200, {"ok": True, "service": "jobscraper", "protected": bool(_token()), "token_length": len(_token())})
 
     def do_POST(self) -> None:
         if not self._authorised():

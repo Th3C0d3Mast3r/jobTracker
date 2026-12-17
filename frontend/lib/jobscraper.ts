@@ -56,7 +56,7 @@ export function runJobScraper<T = any>(req: ScrapeRequest): Promise<T> {
 }
 
 async function runRemote<T>(base: string, req: ScrapeRequest): Promise<T> {
-  const token = process.env.JOBSCRAPER_TOKEN
+  const token = process.env.JOBSCRAPER_TOKEN?.trim()
   const res = await fetch(`${base.replace(/\/$/, "")}/api/scrape/run`, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },

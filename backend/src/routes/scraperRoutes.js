@@ -80,8 +80,8 @@ router.post("/scrape/scan", async (req, res) => {
 // POST /api/scrape/run  <the scraper's own JSON request>
 // Used by the web frontend inside Docker, which has no Python of its own.
 router.post("/scrape/run", async (req, res) => {
-  const token = process.env.JOBSCRAPER_TOKEN;
-  if (token && req.get("authorization") !== `Bearer ${token}`) return res.status(401).json({ error: "Missing or wrong JOBSCRAPER_TOKEN" });
+  const token = process.env.JOBSCRAPER_TOKEN?.trim();
+  if (token && (req.get("authorization") ?? "").trim().replace(/^bearer\s+/i, "") !== token) return res.status(401).json({ error: "Missing or wrong JOBSCRAPER_TOKEN" });
   const action = req.body?.action;
   if (!["list", "scrape", "scan", "agent-status"].includes(action)) return res.status(400).json({ error: "Unknown action" });
   try {
