@@ -1,9 +1,16 @@
-# Vercel deploys only the job scraper from this folder (see README, "Deploy on Vercel").
-# Everything else (the Express server, node_modules, .env) stays out of the deployment.
-/*
-!/api
-!/jobscraper
-!/requirements.txt
-!/vercel.json
-!/.python-version
+# Vercel deploys only the job scraper from this folder: api/scrape/run.py, jobscraper/ and requirements.txt
+# (see README, "Deploy on Vercel"). The Express server and everything it needs stay out.
+node_modules
+server.js
+ansiColoring.js
+package.json
+package-lock.json
+src
+views
+public
+scraper
+Dockerfile
+.dockerignore
+.env
+.env.*
 **/__pycache__
