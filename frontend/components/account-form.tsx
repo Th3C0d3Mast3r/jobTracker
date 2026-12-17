@@ -8,7 +8,7 @@ import { api, setSession, type Session } from "@/lib/session"
 import { setMode } from "@/lib/hooks"
 import { profileDB } from "@/lib/db"
 
-/** Sign in / create account on a self-hosted JobTracker server. */
+/** Sign in / create account on a self-hosted Applyd server. */
 export function AccountForm({ signup, firstUser }: { signup: boolean; firstUser: boolean }) {
   const router = useRouter()
   const [tab, setTab] = useState<"in" | "up">(firstUser ? "up" : "in")

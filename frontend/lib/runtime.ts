@@ -5,7 +5,7 @@ export interface Runtime { deployment: "web" | "docker"; signup?: boolean; first
 
 let cached: Promise<Runtime> | null = null
 
-/** Whether this copy of JobTracker is self-hosted (Docker) and accepts sign-ups. null while loading. */
+/** Whether this copy of Applyd is self-hosted (Docker) and accepts sign-ups. null while loading. */
 export function useRuntime(): Runtime | null {
   const [rt, setRt] = useState<Runtime | null>(null)
   useEffect(() => {

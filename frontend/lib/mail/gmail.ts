@@ -1,5 +1,5 @@
 "use client"
-// Talks to Gmail straight from this browser. No JobTracker server sees your email or your Google token:
+// Talks to Gmail straight from this browser. No Applyd server sees your email or your Google token:
 // Google's sign-in popup hands the token to this page, it is kept in memory only, and it expires within an hour.
 import type { MailMessage } from "./classify"
 

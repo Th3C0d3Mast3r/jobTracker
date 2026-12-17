@@ -215,9 +215,9 @@ function EmailSync() {
 // ------------------------------------------------------------------ pieces
 function Privacy() {
   const rows = [
-    { icon: LockClosedIcon, title: "Read-only", text: "Google's \"view your email\" permission. JobTracker can't send, delete, label or change anything." },
+    { icon: LockClosedIcon, title: "Read-only", text: "Google's \"view your email\" permission. Applyd can't send, delete, label or change anything." },
     { icon: EyeSlashIcon, title: "Only job emails", text: "Gmail itself filters by a job search before anything is downloaded. Emails that turn out not to be about a job are dropped; only their Gmail ID is kept so they're skipped next time." },
-    { icon: ShieldCheckIcon, title: "Stays in this browser", text: "Your browser talks to Gmail directly. No JobTracker server sees your email or your Google token, which lives in memory and expires within an hour." },
+    { icon: ShieldCheckIcon, title: "Stays in this browser", text: "Your browser talks to Gmail directly. No Applyd server sees your email or your Google token, which lives in memory and expires within an hour." },
   ]
   return (
     <section className="rounded-xl border border-dashed p-6">

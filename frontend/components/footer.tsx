@@ -62,7 +62,7 @@ export function Footer({ className = "" }: { className?: string }) {
       </div>
       <div className="border-t">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-6 py-5 text-xs text-muted-foreground sm:flex-row">
-          <p>© {new Date().getFullYear()} JobTracker · Made by <span className="text-foreground">Devesh Acharya</span></p>
+          <p>© {new Date().getFullYear()} Applyd · Made by <span className="text-foreground">Devesh Acharya</span></p>
           <a href={`${REPO}/releases`} target="_blank" rel="noopener noreferrer"
              className="inline-flex items-center gap-2 font-mono hover:text-foreground">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> {VERSION}

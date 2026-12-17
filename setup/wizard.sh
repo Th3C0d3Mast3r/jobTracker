@@ -1,5 +1,5 @@
 #!/bin/sh
-# JobTracker setup: asks whether you want to customise the configuration, then writes .env
+# Applyd setup: asks whether you want to customise the configuration, then writes .env
 # for docker compose. Plain POSIX sh: runs on macOS, Linux, Git Bash and in the `setup` container.
 #
 #   sh setup/wizard.sh            ask first, then write .env
@@ -98,7 +98,7 @@ HAD_ENV=0; [ -f "$ENV_FILE" ] && HAD_ENV=1
 OLD_PG_PASSWORD="$POSTGRES_PASSWORD"
 
 say ""
-say "${B}${A}■${R} ${B}JobTracker setup${R}"
+say "${B}${A}■${R} ${B}Applyd setup${R}"
 say "${D}  Web app, API and PostgreSQL, all on this machine.${R}"
 say ""
 
@@ -196,7 +196,7 @@ fi
 umask 077
 TMP="$ENV_FILE.tmp.$$"
 cat >"$TMP" <<EOF
-# JobTracker settings, written by setup/wizard.sh on $(date -u +%Y-%m-%dT%H:%M:%SZ).
+# Applyd settings, written by setup/wizard.sh on $(date -u +%Y-%m-%dT%H:%M:%SZ).
 # Change them with ./jobtracker.sh config (or .\\jobtracker.ps1 config). Keep this file private.
 JOBTRACKER_CONFIGURED=1
 WEB_PORT=$WEB_PORT

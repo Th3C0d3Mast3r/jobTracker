@@ -3,11 +3,13 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-dark.svg" />
-    <img src="docs/brand/logo.svg" alt="JobTracker logo: a ledger card with one row marked" width="112" />
+    <img src="docs/brand/logo.svg" alt="Applyd logo: a ledger card with one row marked" width="112" />
   </picture>
 </p>
 
-<h1 align="center">JobTracker</h1>
+<h1 align="center">Applyd</h1>
+
+<p align="center"><a href="https://apply-d.vercel.app"><b>apply-d.vercel.app</b></a></p>
 
 <p align="center">
   <b>Every application, accounted for.</b><br />
@@ -26,7 +28,7 @@
   <br />
   <a href="#the-companies"><img alt="87 companies" src="https://img.shields.io/badge/companies-87-E04E24?style=flat-square&labelColor=1A1511" /></a>
   <a href="#email-sync"><img alt="Email sync: Gmail, read-only" src="https://img.shields.io/badge/email%20sync-Gmail%2C%20read--only-6B6158?style=flat-square&labelColor=1A1511&logo=gmail&logoColor=F9F6F2" /></a>
-  <a href="#the-web-app"><img alt="Web app: launching soon" src="https://img.shields.io/badge/web%20app-launching%20soon-E04E24?style=flat-square&labelColor=1A1511" /></a>
+  <a href="https://apply-d.vercel.app"><img alt="Web app: live" src="https://img.shields.io/badge/web%20app-live-E04E24?style=flat-square&labelColor=1A1511&logo=vercel&logoColor=F9F6F2" /></a>
   <img alt="Sign-ups needed: none" src="https://img.shields.io/badge/sign--ups%20needed-none-6B6158?style=flat-square&labelColor=1A1511" />
   <a href="https://github.com/Th3C0d3Mast3r/jobTracker/commits"><img alt="Last commit" src="https://img.shields.io/github/last-commit/Th3C0d3Mast3r/jobTracker?style=flat-square&labelColor=1A1511&color=6B6158" /></a>
   <a href="https://github.com/Th3C0d3Mast3r/jobTracker/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/Th3C0d3Mast3r/jobTracker?style=flat-square&labelColor=1A1511&color=6B6158" /></a>
@@ -51,26 +53,26 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/01-landing-light.png" />
-    <img src="docs/screenshots/01-landing-dark.png" alt="JobTracker landing page: 'Every application, accounted for.' with a sample ledger of applications" width="900" />
+    <img src="docs/screenshots/01-landing-dark.png" alt="Applyd landing page: 'Every application, accounted for.' with a sample ledger of applications" width="900" />
   </picture>
 </p>
 
 > [!NOTE]
-> **The hosted web app is launching soon.** You'll be able to open it and start tracking straight away: no account, no install, with everything stored in your own browser. Until then, run it [locally](#local-development) or [with Docker](#docker). It's the same app either way.
+> **Try it now at [apply-d.vercel.app](https://apply-d.vercel.app).** Open it and start tracking straight away: no account, no install, with everything stored in your own browser. Prefer your own machine? Run it [locally](#local-development) or [with Docker](#docker). It's the same app either way.
 
 <br />
 
-## Why JobTracker?
+## Why Applyd?
 
-Job hunting means twenty browser tabs, a spreadsheet you stopped updating in week two, and no idea which company you heard back from. JobTracker puts the search and the follow-up in one place.
+Job hunting means twenty browser tabs, a spreadsheet you stopped updating in week two, and no idea which company you heard back from. Applyd puts the search and the follow-up in one place.
 
 | | |
 |---|---|
-| **One search, 87 careers pages** | Type a role and a place once. JobTracker reads each company's own hiring platform and brings back real openings with links. |
+| **One search, 87 careers pages** | Type a role and a place once. Applyd reads each company's own hiring platform and brings back real openings with links. |
 | **Fine-tune per company** | Different keywords, city, experience level, team or job type for each company, remembered between visits. |
 | **A ledger, not a spreadsheet** | Saved → Applied → Interviewing → Offered or Rejected, with a status history for every application, notes, links, search and sorting. |
 | **Save straight from a search** | One click turns an opening into a tracked application. Jobs you already track are marked. |
-| **Updates from your inbox** | Connect Gmail (read-only) and JobTracker finds a year of application confirmations, interview invites, offers and rejections, then updates your ledger once you've reviewed each change. |
+| **Updates from your inbox** | Connect Gmail (read-only) and Applyd finds a year of application confirmations, interview invites, offers and rejections, then updates your ledger once you've reviewed each change. |
 | **No account needed** | The web app keeps everything in your browser's IndexedDB. Nothing to sign up for, nothing stored on a server. |
 | **Or host it yourself** | One command starts the Docker stack: PostgreSQL, accounts, and sync between your laptop and phone. |
 | **You own your data** | Export a JSON backup in the web app, or `pg_dump` your own database in Docker. |
@@ -156,7 +158,7 @@ First visit? Pick the web app (no account, data in this browser) or sign in to y
 
 ### 2 · Your ledger
 
-Every application in one list with its company's logo, location and how long ago it changed. The status strip counts each stage and doubles as a filter. Change a status from the dropdown; JobTracker keeps the history. Search across company, role, location and notes, and sort however you like. Deleted something by mistake? **Undo**.
+Every application in one list with its company's logo, location and how long ago it changed. The status strip counts each stage and doubles as a filter. Change a status from the dropdown; Applyd keeps the history. Search across company, role, location and notes, and sort however you like. Deleted something by mistake? **Undo**.
 
 <table>
 <tr>
@@ -185,7 +187,7 @@ Every company card has a sliders button. Set its own keywords (or click a role c
 
 ### 6 · Update from your email
 
-Connect Gmail and JobTracker reads the emails that match a job search: confirmations, interview invites, assessments, offers and rejections. You get a list of status updates and new applications, each with its emails and the sentence that decided it. Tick what's right, fix what isn't, and apply. More in [Email sync](#email-sync).
+Connect Gmail and Applyd reads the emails that match a job search: confirmations, interview invites, assessments, offers and rejections. You get a list of status updates and new applications, each with its emails and the sentence that decided it. Tick what's right, fix what isn't, and apply. More in [Email sync](#email-sync).
 
 <table>
 <tr>
@@ -209,16 +211,16 @@ On your own Docker server, the second panel becomes a sign-in form. The header s
 
 ## The web app
 
-> **Launching soon** as a hosted site. Everything below already works when you run it locally.
+> **Live at [apply-d.vercel.app](https://apply-d.vercel.app).** Everything below also works when you run it locally.
 
-The web app is the whole of JobTracker with no server-side storage at all:
+The web app is the whole of Applyd with no server-side storage at all:
 
 - **Nothing to sign up for.** You give it a name (optional) and start.
 - **Your data stays in this browser**, in IndexedDB: applications and their history, watchlist, saved searches, per-company fine-tune settings, and the last scan of each company.
 - **Live across tabs.** Change something in one tab and every other open tab updates instantly.
 - **Backups are files.** Profile menu → **Export backup** saves a JSON file; **Import backup** restores it, on this or any other browser.
 - **Job search goes through the site's server**, because browsers can't read other sites' careers pages directly. Only your search (keywords, place, company) is sent, and nothing is stored there.
-- **[Email sync](#email-sync) runs in your browser too.** It talks to Gmail directly; no JobTracker server sees your email.
+- **[Email sync](#email-sync) runs in your browser too.** It talks to Gmail directly; no Applyd server sees your email.
 
 > [!WARNING]
 > Clearing this site's data in your browser (or using a private window) deletes your tracker. Export a backup now and then, or use [Docker](#docker) if you want a server copy.
@@ -231,7 +233,7 @@ Most of a job hunt happens in your inbox: *thanks for applying*, *pick a time fo
 
 ### What it does
 
-1. **Gmail does the first filtering.** JobTracker asks Gmail for messages from the last 3, 6 or 12 months that contain application phrases (*thank you for applying*, *we regret*, *interview invitation*, *online assessment*…) or come from a hiring platform (Greenhouse, Lever, Workday, SmartRecruiters, iCIMS, Ashby, HackerRank, Codility…). Job alerts and chats are excluded. Nothing outside that search is downloaded.
+1. **Gmail does the first filtering.** Applyd asks Gmail for messages from the last 3, 6 or 12 months that contain application phrases (*thank you for applying*, *we regret*, *interview invitation*, *online assessment*…) or come from a hiring platform (Greenhouse, Lever, Workday, SmartRecruiters, iCIMS, Ashby, HackerRank, Codility…). Job alerts and chats are excluded. Nothing outside that search is downloaded.
 2. **Each match is read in your browser** and checked: is it about one of *your* applications? If so, which company (from the sender's domain, the name a hiring platform sends under, or the text), which role, and which stage: **Applied**, **Interviewing** (interviews, assessments, coding tests), **Offered** or **Rejected**. Newsletters, job alerts and other kinds of application (credit cards, admissions) are dropped.
 3. **Emails are grouped.** The same company and role, the same thread, or the same job ID become one item with a dated history, matched against the applications you already track.
 4. **You review.** *Status updates* and *new applications* are listed separately. Each shows its emails (with links to open them in Gmail) and the sentence that decided its status. Edit the role or company, change the status, untick anything wrong. Guesses are marked **check** and start unticked.
@@ -246,19 +248,19 @@ Gmail only lets an app read mail through a Google Cloud project you approve. The
 1. Enable the [Gmail API](https://console.cloud.google.com/apis/library/gmail.googleapis.com) in a Google Cloud project.
 2. **Google Auth Platform → Audience**: choose **External**, keep it in **Testing**, and add your Gmail address as a test user.
 3. **Data Access**: add the `gmail.readonly` scope.
-4. **Clients**: create a **Web application** client. Under **Authorized JavaScript origins**, add the address you open JobTracker at, for example `http://localhost:3000`.
+4. **Clients**: create a **Web application** client. Under **Authorized JavaScript origins**, add the address you open Applyd at, for example `http://localhost:3000`.
 5. Paste the **Client ID** on the Email sync page. It isn't a secret: it only identifies your project.
 
 Hosting it for several people? Put the client ID in `.env` as `GOOGLE_CLIENT_ID` (the setup wizard asks) and nobody has to paste it. For local development, put it in `frontend/.env.local`.
 
-Google will say it *hasn't verified this app*. That's expected for a project only you use: choose **Continue**. Google only accepts `http://localhost` or HTTPS addresses as origins, so to use Email sync from another device, serve JobTracker over HTTPS.
+Google will say it *hasn't verified this app*. That's expected for a project only you use: choose **Continue**. Google only accepts `http://localhost` or HTTPS addresses as origins, so to use Email sync from another device, serve Applyd over HTTPS.
 
 ### What happens to your email
 
 | | |
 |---|---|
-| **Permission** | `gmail.readonly`: read and search. JobTracker can't send, delete, label or change anything. |
-| **Where it runs** | In your browser. It talks to Gmail directly; no JobTracker server sees your email or your Google token. |
+| **Permission** | `gmail.readonly`: read and search. Applyd can't send, delete, label or change anything. |
+| **Where it runs** | In your browser. It talks to Gmail directly; no Applyd server sees your email or your Google token. |
 | **The token** | Comes from Google's sign-in popup, is kept in memory only (never saved), and expires within an hour. **Disconnect** revokes it. |
 | **What's kept** | For each application: links to its emails (Gmail ID, subject and date). For emails that weren't about a job: only the Gmail ID and date, so they're skipped next time. Never the text. |
 | **In Docker mode** | Applications and their email links sync to your server like any other change. The list of skipped emails stays on the device. |
@@ -292,7 +294,7 @@ Google will say it *hasn't verified this app*. That's expected for a project onl
 | **Indian Startups** | Razorpay, Paytm, CRED, Groww, PhonePe†, Zerodha† |
 | **Media & Telecom** | JioHotstar (JioStar), Jio† |
 
-† **Link only**: the site blocks automated access or only builds its job list in the browser, so JobTracker opens its careers page for you.
+† **Link only**: the site blocks automated access or only builds its job list in the browser, so Applyd opens its careers page for you.
 ‡ Needs the optional headless browser (`INSTALL_BROWSER=true` in Docker).
 
 </details>
@@ -372,7 +374,7 @@ Want accounts and sync between devices, or everything on hardware you control? T
 `./jobtracker.sh` (or `jobtracker.ps1`) checks that Docker is installed and running, then **asks first**:
 
 ```text
-■ JobTracker setup
+■ Applyd setup
   Web app, API and PostgreSQL, all on this machine.
 
   No settings yet. Defaults: web app on port 3000, sign-ups open, search agent off,
@@ -580,14 +582,14 @@ jobTracker/
 
 ## Security
 
-JobTracker holds a list of where you've applied: not secret, but personal. Here's what protects it, and what doesn't.
+Applyd holds a list of where you've applied: not secret, but personal. Here's what protects it, and what doesn't.
 
 **Web app**
 - Your tracker never leaves your browser. The server only sees what you search for, and doesn't store it.
 - Anyone who can use your browser profile can see your tracker, as with any site data. There is no password on the web app.
 
 **Email sync**
-- Google's popup hands the access token to the page. It's kept in memory, never written to storage, never sent to a JobTracker server, and expires within an hour. **Disconnect** revokes it with Google.
+- Google's popup hands the access token to the page. It's kept in memory, never written to storage, never sent to an Applyd server, and expires within an hour. **Disconnect** revokes it with Google.
 - The permission is read-only. Only messages matching the job search are downloaded, and the text of an email is never stored: applications keep a link (Gmail ID, subject, date), and other emails only their Gmail ID.
 - You approve every change before it's saved.
 
@@ -616,12 +618,12 @@ JobTracker holds a list of where you've applied: not secret, but personal. Here'
 
 1. **No HTTPS out of the box.** On your LAN, passwords and tokens travel unencrypted. If anyone else shares that network, or you want access from outside, put a reverse proxy with HTTPS in front (Caddy, Traefik, Nginx Proxy Manager) or use a VPN such as Tailscale or WireGuard. **Don't port-forward it to the internet.**
 2. **No login rate limiting yet.** Someone who can reach the server can guess passwords as fast as it answers. Use a long password, keep sign-ups closed, and keep it off the internet.
-3. **Tokens live in `localStorage`.** A cross-site scripting bug would let a script read them. React escapes everything it displays and JobTracker never renders data as raw HTML, but there's no Content-Security-Policy yet.
+3. **Tokens live in `localStorage`.** A cross-site scripting bug would let a script read them. React escapes everything it displays and Applyd never renders data as raw HTML, but there's no Content-Security-Policy yet.
 4. **No password reset or email verification.** Lost a password? Reset it in the database (`./jobtracker.sh psql`) or create a new account.
 5. **Containers aren't locked down further** (no read-only filesystem or dropped capabilities yet).
 6. **Images aren't pinned by digest.** Builds use the latest `node`, `postgres` and Python packages, which brings fixes but also trusts those publishers.
 7. **The legacy v1 API** (MongoDB, server-side Gmail sync) is still in the backend for the original setup. The Docker stack doesn't use or configure it.
-8. **`gmail.readonly` covers your whole mailbox.** Google has no narrower permission that allows searching. JobTracker only asks for job-related messages, but while a token is live (up to an hour), a script running in the page could read any email. Same XSS caveat as point 3: **Disconnect** when you're done, and use your own Google project.
+8. **`gmail.readonly` covers your whole mailbox.** Google has no narrower permission that allows searching. Applyd only asks for job-related messages, but while a token is live (up to an hour), a script running in the page could read any email. Same XSS caveat as point 3: **Disconnect** when you're done, and use your own Google project.
 9. **No independent audit.** These protections were designed and tested by the author.
 
 ### Before you open it to other devices
@@ -642,13 +644,13 @@ Found a security problem? Please open a private security advisory on GitHub rath
 <details>
 <summary><b>A company shows "Open the careers page" instead of jobs</b></summary>
 
-That site blocks automated access or only builds its job list in the browser. JobTracker doesn't work around that; it gives you the link. Companies marked ‡ in [the list](#the-companies) work with `INSTALL_BROWSER=true`.
+That site blocks automated access or only builds its job list in the browser. Applyd doesn't work around that; it gives you the link. Companies marked ‡ in [the list](#the-companies) work with `INSTALL_BROWSER=true`.
 </details>
 
 <details>
 <summary><b>"Rate limited, try again in a few minutes"</b></summary>
 
-The company's hiring platform asked JobTracker to slow down (HTTP 429), most often Microsoft. Wait a few minutes and rescan that company.
+The company's hiring platform asked Applyd to slow down (HTTP 429), most often Microsoft. Wait a few minutes and rescan that company.
 </details>
 
 <details>
@@ -709,7 +711,7 @@ Install Python 3.10+, run `pip install -r backend/requirements.txt`, and set `PY
 
 ## Responsible use
 
-JobTracker reads public job listings for your own job search. Please keep it that way: don't use it to harvest listings at scale or republish them, and respect each site's terms. It already scans gently and steps back from any site that refuses automated access. Company names and logos belong to their owners and are shown only to identify them. JobTracker isn't affiliated with any of the companies listed.
+Applyd reads public job listings for your own job search. Please keep it that way: don't use it to harvest listings at scale or republish them, and respect each site's terms. It already scans gently and steps back from any site that refuses automated access. Company names and logos belong to their owners and are shown only to identify them. Applyd isn't affiliated with any of the companies listed.
 
 <br />
 
@@ -720,7 +722,7 @@ JobTracker reads public job listings for your own job search. Please keep it tha
 | v1.0.x | CRUD tracker, auth, first scrapers, Gmail sync | Released 2025 |
 | v1.1.0 | 87 companies, fine-tuning, logos, IndexedDB web app, Docker with PostgreSQL and sync | Testing |
 | unreleased | Email sync: update applications from a year of Gmail, read-only, in the browser | In development |
-| next | Hosted web app | Launching soon |
+| v1.2 | Hosted web app at [apply-d.vercel.app](https://apply-d.vercel.app), new name: Applyd | Live |
 | later | Outlook and other mail providers, login rate limiting, HTTPS guide, stricter containers, more companies | Planned |
 
 Full details in the [changelog](CHANGELOG.md).

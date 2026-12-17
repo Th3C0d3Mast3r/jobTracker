@@ -1,5 +1,5 @@
 #!/bin/sh
-# JobTracker (Docker) launcher for macOS / Linux.
+# Applyd (Docker) launcher for macOS / Linux.
 #   ./jobtracker.sh            ask about settings, then build and start everything
 #   ./jobtracker.sh config     change settings only
 #   ./jobtracker.sh down | logs [service] | status | psql | backup | reset | help
@@ -26,7 +26,7 @@ case "$cmd" in
     i=0
     while [ $i -lt 90 ]; do
       if command -v curl >/dev/null 2>&1 && curl -fsS "$url/api/runtime" >/dev/null 2>&1; then
-        echo; echo "JobTracker is running at $url  (stop it with ./jobtracker.sh down)"; exit 0
+        echo; echo "Applyd is running at $url  (stop it with ./jobtracker.sh down)"; exit 0
       fi
       printf '.'; sleep 2; i=$((i + 1))
     done

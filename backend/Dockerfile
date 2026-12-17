@@ -1,4 +1,4 @@
-# JobTracker backend: Express API + the Python job scraper (backend/jobscraper).
+# Applyd backend: Express API + the Python job scraper (backend/jobscraper).
 FROM node:22-bookworm-slim
 
 # Python for the scraper, in its own virtualenv.

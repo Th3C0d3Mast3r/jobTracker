@@ -30,7 +30,7 @@ const SAMPLE: { company: string; logo?: string; site: string; role: string; stat
 ]
 
 const STEPS = [
-  { n: "01", title: "Search", text: "Type a role and a city once. JobTracker reads the careers pages of 87 companies, from FAANG and banks to Indian startups, and lists what is open." },
+  { n: "01", title: "Search", text: "Type a role and a city once. Applyd reads the careers pages of 87 companies, from FAANG and banks to Indian startups, and lists what is open." },
   { n: "02", title: "Fine-tune", text: "Each company keeps its own filters: position, location, experience, team. Set Google to senior roles in Bengaluru and Stripe to anything remote." },
   { n: "03", title: "Follow through", text: "Save a job or mark it applied in one click. Move it through interviews and offers; every change is dated, so nothing goes quiet without you noticing." },
 ]

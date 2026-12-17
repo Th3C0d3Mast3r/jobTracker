@@ -1,4 +1,4 @@
-# JobTracker, self-hosted: web app + API/scraper + PostgreSQL.
+# Applyd, self-hosted: web app + API/scraper + PostgreSQL.
 #
 #   ./jobtracker.sh          (macOS / Linux)   asks about your settings, then starts everything
 #   .\jobtracker.ps1         (Windows)         same

@@ -468,7 +468,7 @@ export const profileDB = {
 const ALL_STORES: StoreName[] = ["jobs", "watchlist", "scrapes", "searches", "meta", "prefs"]
 
 export async function exportData(): Promise<Blob> {
-  const data: Record<string, unknown> = { app: "jobtracker", version: DB_VERSION, exportedAt: new Date().toISOString() }
+  const data: Record<string, unknown> = { app: "applyd", version: DB_VERSION, exportedAt: new Date().toISOString() }
   for (const st of ALL_STORES) data[st] = await run<unknown[]>(st, "readonly", s => s.getAll())
   return new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })
 }
@@ -476,7 +476,7 @@ export async function exportData(): Promise<Blob> {
 /** Restore a backup made by exportData. Replaces what is stored now. */
 export async function importData(file: File): Promise<{ jobs: number }> {
   const data = JSON.parse(await file.text())
-  if (data?.app !== "jobtracker") throw new Error("This file is not a JobTracker backup")
+  if (data?.app !== "applyd" && data?.app !== "jobtracker") throw new Error("This file is not an Applyd backup")
   for (const st of ALL_STORES) {
     const rows = Array.isArray(data[st]) ? data[st] : []
     const keyField = SYNCED[st]

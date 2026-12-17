@@ -1,6 +1,6 @@
 import Link from "next/link"
 
-/** The JobTracker mark: a ledger card whose last row is the one that moved forward. */
+/** The Applyd mark: a ledger card whose last row is the one that moved forward. */
 export function LogoMark({ className = "h-7 w-7" }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden>
@@ -13,13 +13,20 @@ export function LogoMark({ className = "h-7 w-7" }: { className?: string }) {
   )
 }
 
+/** "Apply" in the sans, then the past-tense "d" in the italic serif, in the brand colour: the application is done. */
+export function BrandName({ className = "" }: { className?: string }) {
+  return (
+    <span className={`whitespace-nowrap font-semibold tracking-tight ${className}`}>
+      Apply<span className="font-display font-normal italic text-brand" style={{ fontSize: "1.22em", marginLeft: "0.02em" }}>d</span>
+    </span>
+  )
+}
+
 export function Wordmark({ href = "/", className = "" }: { href?: string; className?: string }) {
   return (
-    <Link href={href} className={`group flex items-center gap-2.5 ${className}`}>
+    <Link href={href} aria-label="Applyd home" className={`group flex items-center gap-2.5 ${className}`}>
       <LogoMark />
-      <span className="text-[17px] font-semibold tracking-tight">
-        Job<span className="font-display text-[21px] font-normal italic">Tracker</span>
-      </span>
+      <BrandName className="text-[18px]" />
     </Link>
   )
 }

@@ -1,4 +1,4 @@
-# JobTracker web frontend (Next.js standalone server).
+# Applyd web frontend (Next.js standalone server).
 FROM node:22-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./

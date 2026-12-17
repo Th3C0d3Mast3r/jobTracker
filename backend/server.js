@@ -58,7 +58,7 @@ app.get("/api/health", (req, res) => res.json({ ok: true, storage: USE_SQL ? "po
 
 // --- Default Route ---
 app.get("/", (req, res) => {
-  res.send("🚀 Job Tracker Backend is Running Smoothly!");
+  res.send("🚀 Applyd backend is Running Smoothly!");
 });
 
 app.use("/api", scraperRoutes);

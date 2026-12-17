@@ -1,4 +1,4 @@
-# JobTracker (Docker) launcher for Windows PowerShell.
+# Applyd (Docker) launcher for Windows PowerShell.
 #   .\jobtracker.ps1            ask about settings, then build and start everything
 #   .\jobtracker.ps1 config     change settings only
 #   .\jobtracker.ps1 down | logs [service] | status | psql | backup | reset | help
@@ -28,7 +28,7 @@ switch ($Command) {
     $url = "http://localhost:$(Get-WebPort)"
     Write-Host -NoNewline "Waiting for $url "
     for ($i = 0; $i -lt 90; $i++) {
-      try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 3 "$url/api/runtime" | Out-Null; Write-Host ""; Write-Host "JobTracker is running at $url  (stop it with .\jobtracker.ps1 down)"; exit 0 } catch { }
+      try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 3 "$url/api/runtime" | Out-Null; Write-Host ""; Write-Host "Applyd is running at $url  (stop it with .\jobtracker.ps1 down)"; exit 0 } catch { }
       Write-Host -NoNewline "."; Start-Sleep -Seconds 2
     }
     Write-Host ""; Write-Host "Still starting. Check progress with .\jobtracker.ps1 logs, then open $url"

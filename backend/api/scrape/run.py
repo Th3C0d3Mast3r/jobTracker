@@ -1,6 +1,6 @@
 """Vercel Python function: POST /api/scrape/run runs the job scraper and returns JSON.
 
-Used when the JobTracker web app is deployed on Vercel. Vercel's Node functions have no Python,
+Used when the Applyd web app is deployed on Vercel. Vercel's Node functions have no Python,
 so the frontend (JOBSCRAPER_URL) sends its search here instead, in the same format as
 `python -m jobscraper stdin` and the Docker backend's POST /api/scrape/run.
 Set JOBSCRAPER_TOKEN on both projects so only your frontend can use it.

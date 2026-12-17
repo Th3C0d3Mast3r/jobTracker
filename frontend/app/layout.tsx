@@ -9,11 +9,19 @@ import "./globals.css"
 
 const serif = Instrument_Serif({ weight: "400", style: ["normal", "italic"], subsets: ["latin"], variable: "--font-instrument-serif" })
 
+const description =
+  "Search the careers pages of 87 companies at once and track every application from saved to offer. Runs in your browser with no account, or self-hosted with Docker."
+
 export const metadata: Metadata = {
-  title: "JobTracker: every application, accounted for",
-  description: "Search careers pages of 87 companies at once and track every application from saved to offer. Runs in your browser or self-hosted with Docker.",
+  metadataBase: new URL(process.env.SITE_URL || "https://apply-d.vercel.app"),
+  title: { default: "Applyd: every application, accounted for", template: "%s · Applyd" },
+  description,
+  applicationName: "Applyd",
+  authors: [{ name: "Devesh Acharya" }],
   generator: "Devesh",
   icons: "/favicon.svg",
+  openGraph: { type: "website", siteName: "Applyd", title: "Applyd: every application, accounted for", description },
+  twitter: { card: "summary", title: "Applyd", description },
 }
 
 export default function RootLayout({

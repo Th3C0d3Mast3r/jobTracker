@@ -34,7 +34,7 @@ export function ProfileMenu() {
     const blob = await exportData()
     const a = document.createElement("a")
     a.href = URL.createObjectURL(blob)
-    a.download = `jobtracker-backup-${new Date().toISOString().slice(0, 10)}.json`
+    a.download = `applyd-backup-${new Date().toISOString().slice(0, 10)}.json`
     a.click()
     URL.revokeObjectURL(a.href)
     toast.success("Backup downloaded")
